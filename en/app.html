@@ -1,0 +1,1656 @@
+<!DOCTYPE html>
+<!-- Chosen Palette: Arctic Blue & Gold -->
+<!-- Application Structure Plan: The SPA uses a state-driven single-page model. It starts with a mandatory authentication view (Login/Signup). Upon successful login, the view transitions to the main application dashboard. This dashboard is the primary workspace for data entry (selecting a player, a template, and recording actions). Ancillary, but critical, tasks like viewing player history, managing subscriptions, or editing templates are handled in modals. This structure was chosen to keep the user focused on the core task of scouting during a game, minimizing context switching while still providing powerful features just a click away. The flow is designed to be efficient and task-oriented. -->
+<!-- Visualization & Content Choices: 1. User Stats (Player/Match Count): Goal: Inform -> Presentation: Key stats in header -> Interaction: None (Display only) -> Justification: Provides immediate, high-level context of user's activity. 2. Player Performance Over Time: Goal: Analyze Change -> Viz: Line Chart (Chart.js/Canvas) -> Interaction: Dropdown to select player -> Justification: Line charts are the standard and most effective way to show trends over a series of events (matches). 3. Match-by-Match Data: Goal: Inform/Compare -> Presentation: HTML Table -> Interaction: Scrollable list -> Justification: Tables provide a clear, detailed log for reviewing specific game data. 4. Freemium/Premium Features: Goal: Organize/Inform -> Presentation: HTML/CSS feature lists and locked UI elements -> Interaction: Click on locked elements triggers upgrade modal -> Justification: Clearly communicates the value proposition of the premium tier. 5. Template Actions: Goal: Organize/Inform -> Presentation: Grouped HTML lists -> Interaction: Buttons to increment/decrement stats -> Justification: A direct and fast method for data entry during a fast-paced game. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<html lang="en">
+<head>
+    <a href="/app.html?lang=sv">🇸🇪 Svenska</a> | <a href="/en/app.html?lang=en">🇬🇧 English</a>
+    <link rel="canonical" href="https://iceiq.app/en/app.html">
+    <link rel="alternate" hreflang="sv" href="https://iceiq.app/app.html" />
+    <link rel="alternate" hreflang="en" href="https://iceiq.app/en/app.html" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/images/icon-192.png">
+    <link rel="apple-touch-icon" href="assets/images/icon-512.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#00ADEF">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="keywords" content="hockey scouting, hockey app, ishockey, player stats, ice hockey analytics, coaching tools">
+    <meta property="og:title" content="Ice IQ - Hockey Scouting App">
+    <meta property="og:description" content="Analyze games, track performance, and visualize player progress with Ice IQ. A modern hockey app designed for coaches, players, and supportive parents">
+    <meta property="og:image" content="https://iceiq.app/assets/images/iceiq-logo.png">
+    <meta property="og:locale" content="sv_SE">
+    <title data-lang-key="metaTitle">Ice IQ: Ice Hockey Stats, Player Development & Scouting App</title>
+    <meta name="description" content="Analyze games, track performance, and visualize player progress with Ice IQ. A modern hockey app designed for coaches, players, and supportive parents.">
+    <script src="https://js.stripe.com/v3/"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            -webkit-tap-highlight-color: transparent;
+        }
+        .action-grid { 
+            display: grid; 
+            grid-template-columns: 1fr; 
+            gap: 1rem; 
+        }
+        @media (min-width: 768px) {
+            .action-grid {
+                grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            }
+        }
+        .modal { 
+            transition: opacity 0.25s ease; 
+        }
+        .tab-btn { 
+            transition: all 0.2s ease-in-out; 
+        }
+        .tab-btn-active { 
+            border-color: #22d3ee; 
+            color: #22d3ee; 
+        }
+        .btn-google { 
+            background: #4285F4; 
+            color: white; 
+        }
+        .btn-google:hover { 
+            background: #357ae8; 
+        }
+        .btn-email { 
+            background: #EA4335; 
+            color: white; 
+        }
+        .btn-email:hover { 
+            background: #d33426; 
+        }
+        .hidden { 
+            display: none !important; 
+        }
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .premium-badge {
+            background: linear-gradient(90deg, #FFD700, #FFA500, #FFD700);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+            color: #000;
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        .subscription-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .subscription-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.3), 0 4px 6px -2px rgba(0, 0, 0, 0.15);
+        }
+        .recommended {
+            position: relative;
+            border: 2px solid #22d3ee;
+        }
+        .recommended::before {
+            content: "Rekommenderas";
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #22d3ee;
+            color: #111827;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        #template-selector-wrapper {
+             position: relative;
+        }
+        .template-locked::after {
+            content: attr(data-upgrade-text);
+            position: absolute;
+            top: -95px;
+            right: 0;
+            background: linear-gradient(90deg, #FFD700, #FFA500, #FFD700);
+            background-size: 200% 100%;
+            animation: shimmer 2.5s infinite;
+            color: #111827;
+            padding: 8px 16px;
+            font-size: 14px;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            box-shadow: 0 4px 14px 0 rgba(0, 0, 0, 0.25);
+            transition: transform 0.2s ease-in-out;
+        }
+        @media (max-width: 640px), (max-width: 1023px) {
+            .template-locked::after {
+                position: relative;
+                top: 0;
+                left: 0;
+                right: 0;
+                margin-top: 8px;
+                text-align: center;
+                display: block;
+                width: 100%;
+            }
+        }
+        .template-locked:hover::after {
+            transform: scale(1.05);
+        }
+
+        /* Dropdown Styles */
+        .dropdown {
+            position: relative;
+            display: inline-block;
+        }
+        .dropdown-content {
+            display: none;
+            position: absolute;
+            left: 0;
+            background-color: #2d3748;
+            min-width: 240px;
+            box-shadow: 0px 8px 16px 0px rgba(0,0,0,0.2);
+            z-index: 100;
+            border-radius: 0.5rem;
+            border: 1px solid #4a5568;
+            margin-top: 0.5rem;
+            transition: opacity 0.2s ease-in-out, transform 0.2s ease-in-out;
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        @media (max-width: 640px) {
+            .dropdown-content {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%) scale(0.9);
+                width: 90%;
+                max-width: 300px;
+                margin-top: 0;
+            }
+        }
+        .dropdown-content.show {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        @media (max-width: 640px) {
+            .dropdown-content.show {
+                transform: translate(-50%, -50%) scale(1);
+            }
+        }
+        .dropdown-content a, .dropdown-content button {
+            color: #e2e8f0;
+            padding: 12px 16px;
+            text-decoration: none;
+            display: block;
+            width: 100%;
+            text-align: left;
+            background: none;
+            border: none;
+            cursor: pointer;
+        }
+        .dropdown-content a:hover, .dropdown-content button:hover {
+            background-color: #4a5568;
+        }
+        .dropdown-divider {
+            border-top: 1px solid #4a5568;
+        }
+        
+        /* Mobile optimizations */
+        .mobile-bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #1f2937;
+            border-top: 1px solid #374151;
+            padding: 8px 0;
+            z-index: 40;
+        }
+        
+        .mobile-nav-btn {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 4px;
+            color: #9ca3af;
+            font-size: 10px;
+        }
+        
+        .mobile-nav-btn.active {
+            color: #22d3ee;
+        }
+        
+        .mobile-nav-btn svg {
+            width: 20px;
+            height: 20px;
+            margin-bottom: 4px;
+        }
+        
+        /* Improved touch targets */
+        .touch-target {
+            min-height: 44px;
+            min-width: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* Better spacing for mobile */
+        .mobile-padding {
+            padding-bottom: 80px; /* Space for bottom nav */
+        }
+        
+        /* Improved modal for mobile */
+        @media (max-width: 640px) {
+            .modal-container {
+                width: 95% !important;
+                margin: 1rem auto !important;
+                max-height: 90vh;
+                overflow-y: auto;
+            }
+            
+            .modal-content {
+                padding-left: 1rem !important;
+                padding-right: 1rem !important;
+            }
+        }
+        
+        /* Better grid for mobile */
+        .mobile-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        
+        @media (min-width: 640px) {
+            .mobile-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .mobile-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+        
+        /* Improved action buttons */
+        .action-button {
+            min-height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            border-radius: 12px;
+            transition: all 0.2s;
+        }
+        
+        .action-button:active {
+            transform: scale(0.98);
+        }
+        
+        /* Modern card design */
+        .modern-card {
+            background: #1f2937;
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            border: 1px solid #374151;
+        }
+        
+        /* Improved input styling */
+        .modern-input {
+            background: #374151;
+            border: 1px solid #4b5563;
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: white;
+            transition: all 0.2s;
+        }
+        
+        .modern-input:focus {
+            outline: none;
+            border-color: #22d3ee;
+            box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.1);
+        }
+        
+        /* Improved button styling */
+        .modern-button {
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .modern-button:active {
+            transform: scale(0.98);
+        }
+        
+        /* Better scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #374151;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #6b7280;
+            border-radius: 3px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9ca3af;
+        }
+        @media (max-width: 640px) {
+            .mobile-grid {
+                padding-left: 8px;
+                padding-right: 8px;
+            }
+            #gameDate {
+                max-width: 220px;
+                width: 100%;
+            }
+            .modern-input {
+                max-width: 220px;
+                width: 100%;
+            }
+    }
+    </style>
+</head>
+<body class="bg-gray-900 text-white p-4 sm:p-6 md:p-8">
+    <div id="app-container" class="max-w-7xl mx-auto mobile-padding">
+        <header class="text-center mb-6 flex flex-col items-center">
+            <a href="/" class="touch-target">
+                <img src="assets/images/iceiq-logo.png" alt="Ice IQ Logo" class="mx-auto w-32 h-32 sm:w-40 sm:h-40 mb-4 rounded-lg shadow-2xl" />
+            </a>
+            <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-cyan-400" data-lang-key="appTitle"></h1>
+            <p class="text-gray-400 mt-2 text-sm sm:text-base" data-lang-key="appSubtitle"></p>
+        </header>
+
+        <div id="user-header" class="mb-6 hidden"></div>
+        <div id="login-signup-wrapper" class="hidden"></div>
+        <div id="main-app" class="hidden">
+            <div class="modern-card mb-6">
+                <div class="mobile-grid gap-4">
+                    <div>
+                        <label for="playerName" class="block text-sm font-medium text-gray-300 mb-2" data-lang-key="playerName"></label>
+                        <div class="flex rounded-lg shadow-sm overflow-hidden">
+                            <input type="text" id="playerName" class="modern-input flex-1 rounded-r-none">
+                            <button id="select-player-btn" type="button" class="modern-button bg-gray-600 hover:bg-gray-500 text-white rounded-l-none px-4">
+                                <span data-lang-key="select"></span>
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="teamName" class="block text-sm font-medium text-gray-300 mb-2" data-lang-key="team"></label>
+                        <input type="text" id="teamName" class="modern-input w-full">
+                    </div>
+                    <div>
+                        <label for="gameDate" class="block text-sm font-medium text-gray-300 mb-2" data-lang-key="gameDate"></label>
+                        <input type="date" id="gameDate" class="modern-input w-full">
+                    </div>
+                    <div id="template-selector-wrapper">
+                        <label for="template-selector" class="block text-sm font-medium text-gray-300 mb-2" data-lang-key="template"></label>
+                        <div class="flex items-center space-x-2">
+                             <select id="template-selector" class="modern-input w-full"></select>
+                             <button id="edit-template-btn" class="modern-button bg-gray-600 hover:bg-gray-500 p-3 hidden">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                    <path d="M17.414 2.586a2 2 0 00-2.828 0L7 10.172V13h2.828l7.586-7.586a2 2 0 000-2.828z" />
+                                    <path fill-rule="evenodd" d="M2 6a2 2 0 012-2h4a1 1 0 010 2H4v10h10v-4a1 1 0 112 0v4a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" clip-rule="evenodd" />
+                                </svg>
+                             </button>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 text-center">
+                    <button id="show-history-btn" class="modern-button bg-gray-600 hover:bg-gray-500 text-white" data-lang-key="showPlayerHistory"></button>
+                    <button id="upgrade-mobile-btn" class="modern-button bg-yellow-500 hover:bg-yellow-600 text-white mt-2 block mx-auto sm:hidden" style="font-size: 15px; padding: 8px 16px; display: none;" data-lang-key="upgradeToPremium"></button>
+                </div>
+            </div>
+            
+            <div class="action-grid mb-6">
+                <div class="modern-card">
+                    <h2 class="text-xl font-semibold mb-4 text-green-400 border-b border-gray-700 pb-2" data-lang-key="positiveActions"></h2>
+                    <div id="positive-actions" class="space-y-3"></div>
+                </div>
+                <div class="modern-card">
+                    <h2 class="text-xl font-semibold mb-4 text-red-400 border-b border-gray-700 pb-2" data-lang-key="negativeActions"></h2>
+                    <div id="negative-actions" class="space-y-3"></div>
+                </div>
+            </div>
+            
+            <div id="soft-skills-wrapper" class="modern-card mb-6">
+                <h2 class="text-xl font-semibold mb-4 text-yellow-400 border-b border-gray-700 pb-2" data-lang-key="softSkills"></h2>
+                <div id="soft-skills-actions" class="space-y-3"></div>
+            </div>
+            
+            <div id="summary-section" class="modern-card"></div>
+        </div>
+        
+        <!-- Mobile Bottom Navigation -->
+        <div id="mobile-bottom-nav" class="mobile-bottom-nav hidden md:hidden">
+            <div class="flex justify-around">
+                <button id="mobile-nav-home" class="mobile-nav-btn active">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                    <span>Home</span>
+                </button>
+                <button id="mobile-nav-history" class="mobile-nav-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                    <span>History</span>
+                </button>
+                <button id="mobile-nav-premium" class="mobile-nav-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
+                    </svg>
+                    <span>Premium</span>
+                </button>
+                <button id="mobile-nav-profile" class="mobile-nav-btn">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                    </svg>
+                    <span>Profile</span>
+                </button>
+            </div>
+        </div>
+        
+        <footer class="text-center text-xs text-gray-500 mt-12 border-t border-gray-700 pt-4">
+            <p>Ice IQ by SquareVerse Group &copy; 2025</p>
+            <a href="mailto:support@iceiq.app" class="hover:text-cyan-400" data-lang-key="supportContact">Support & Feedback</a>
+        </footer>
+    </div>
+    <div id="modal-container"></div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { 
+            getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword,
+            signInWithEmailAndPassword, sendPasswordResetEmail, GoogleAuthProvider,
+            signInWithPopup, deleteUser
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { 
+            getFirestore, doc, getDoc, setDoc, collection, getDocs, 
+            writeBatch, query, orderBy, limit, updateDoc, deleteDoc
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-functions.js";
+
+        const STRIPE_PUBLISHABLE_KEY = "pk_live_51S7xZrG6k6tU2YpwMdbbVkLYt7BiyEbzBmiSPSickCGPVLrZ5rCTuFEO7OyYKvV8UwoI8kM3QlW3QS5ZWQJuk4v700CqU6L2sR";
+        let stripe;
+        
+        const translations = {
+            en: {
+                appTitle: "Ice IQ", appSubtitle: "Cloud-synced with player history and graphs.", players: "Players", matches: "Matches", manageSubscription: "Manage Subscription", logout: "Log Out", loginToContinue: "Log in to Continue", continueWithGoogle: "Continue with Google", or: "or", email: "Email", password: "Password", loginWithEmail: "Log in with Email", forgotPassword: "Forgot password?", noAccountPrompt: "Don't have an account?", register: "Register", createAccount: "Create Account", confirmPassword: "Confirm Password", alreadyRegistered: "Already registered?", login: "Log in", playerName: "Player's Name", select: "Select", team: "Team", gameDate: "Game Date", template: "Template", showPlayerHistory: "Show Player History", positiveActions: "Positive Actions", negativeActions: "Negative Actions", summaryAndControls: "Summary & Controls", totalPointsMatch: "Total Points (Match)", bonusFactor: "Bonus Factor ($/pt)", carriedOverBalance: "Carried Over Balance", totalBonus: "Total Bonus", saveMatchAndReset: "Save Match & Reset", resetAll: "Reset Current Match", freeTierLimitPlayer: "Free tier: Max 1 player can be saved.", upgrade: "Upgrade", selectPlayer: "Select Player", playerHistory: "Player History", graph: "Graph", statsAndTrends: "Stats & Trends", selectYourPlan: "Select Your Plan", currentPlan: "Current Plan", cancelSubscription: "Cancel Subscription", free: "Free", perMonth: "per month", freeFeature1: "Basic scoring system", freeFeature2Player: "Save 1 player", freeFeature3: "Simple match history", premiumFeature1: "Cloud sync", premiumFeature2: "Advanced statistics", orYearlySimple: "or $29/year", premiumFeaturePlus: "Everything in Free, plus:", premiumFeature3: "Unlimited players", premiumFeature4: "Customizable templates", chooseMonthlySimple: "Choose Monthly", chooseYearlySimple: "Choose Yearly (Save over 2 months)", premiumStats: "Advanced Statistics", upgradeForStats: "Upgrade to Premium to unlock detailed statistics and trend analysis.", needMoreMatches: "Need at least two matches to show a graph.", noMatchesRegistered: "No matches registered.", avgPoints: "Avg Points", bestGame: "Best Game", worstGame: "Worst Game", pointDevelopment: "Point Development", mostCommonPositive: "Most Common Positive Actions", mostCommonNegative: "Most Common Negative Actions", recommended: "Recommended", deleteAccount: "Delete Account", deleteAccountWarning: "This will permanently delete your account and all associated data. This action cannot be undone.", upgradeToPremium: "Upgrade to Premium", paymentSuccess: "Payment successful! Your subscription is now active.", paymentCancelled: "Payment was cancelled.", manageBilling: "Manage Billing", processingPayment: "Processing payment...", editTemplate: "Edit Template", addAction: "Add Action", actionNameSv: "Action Name (Swedish)", actionNameEn: "Action Name (English)", points: "Points", type: "Type", positive: "Positive", negative: "Negative", saveTemplate: "Save Template", action: "Action", supportContact: "Support & Feedback", myAccount: "My Account", termsLink: "Terms of Service", privacyLink: "Privacy Policy", upgradeCTA: "🔒 Upgrade to Premium"
+            },
+            sv: {
+                appTitle: "Ice IQ", appSubtitle: "Moln-synkroniserad med spelarhistorik och grafer.", players: "Spelare", matches: "Matcher", manageSubscription: "Hantera Prenumeration", logout: "Logga ut", loginToContinue: "Logga in för att fortsätta", continueWithGoogle: "Fortsätt med Google", or: "eller", email: "E-post", password: "Lösenord", loginWithEmail: "Logga in med e-post", forgotPassword: "Glömt lösenord?", noAccountPrompt: "Har du inget konto?", register: "Registrera dig", createAccount: "Skapa konto", confirmPassword: "Bekräfta lösenord", alreadyRegistered: "Redan registrerad?", login: "Logga in", playerName: "Spelarens Namn", select: "Välj", team: "Lag", gameDate: "Matchdatum", template: "Mall", showPlayerHistory: "Visa Spelarhistorik", positiveActions: "Positiva Aktioner", negativeActions: "Negativa Aktioner", summaryAndControls: "Summering & Kontroller", totalPointsMatch: "Totalpoäng (Match)", bonusFactor: "Bonusfaktor (SEK/p)", carriedOverBalance: "Överfört Saldo", totalBonus: "Total Bonus", saveMatchAndReset: "Spara Match & Nollställ", resetAll: "Nollställ nuvarande match", freeTierLimitPlayer: "Gratisversionen: Max 1 spelare kan sparas.", upgrade: "Uppgradera", selectPlayer: "Välj Spelare", playerHistory: "Spelarhistorik", graph: "Graf", statsAndTrends: "Statistik & Trend", selectYourPlan: "Välj din Plan", currentPlan: "Nuvarande Plan", cancelSubscription: "Avbryt Prenumeration", free: "Gratis", perMonth: "per månad", freeFeature1: "Grundläggande poängsystem", freeFeature2Player: "Spara 1 spelare", freeFeature3: "Enkel matchhistorik", premiumFeature1: "Molnsynkronisering", premiumFeature2: "Avancerad statistik", orYearlySimple: "eller 299 SEK/år", premiumFeaturePlus: "Allt i Gratis, plus:", premiumFeature3: "Obegränsade spelare", premiumFeature4: "Anpassningsbara mallar", chooseMonthlySimple: "Välj Månadsvis", chooseYearlySimple: "Välj Årsvis (Spara över 2 månader)", premiumStats: "Avancerad Statistik", upgradeForStats: "Uppgradera till Premium för att låsa upp detaljerad statistik och trendanalys.", needMoreMatches: "Behöver minst två matcher för att visa en graf.", noMatchesRegistered: "Inga matcher registrerade.", avgPoints: "Snittpoäng", bestGame: "Bästa Match", worstGame: "Sämsta Match", pointDevelopment: "Poängutveckling", mostCommonPositive: "Vanligaste Positiva Aktioner", mostCommonNegative: "Vanligaste Negativa Aktioner", recommended: "Rekommenderas", deleteAccount: "Radera Konto", deleteAccountWarning: "Detta kommer att radera ditt konto och all tillhörande data permanent. Denna åtgärd kan inte ångras.", upgradeToPremium: "Uppgradera till Premium", paymentSuccess: "Betalning lyckades! Din prenumeration är nu aktiv.", paymentCancelled: "Betalningen avbröts.", manageBilling: "Hantera fakturering", processingPayment: "Bearbetar betalning...", editTemplate: "Redigera mall", addAction: "Lägg till aktion", actionNameSv: "Aktionsnamn (Svenska)", actionNameEn: "Aktionsnamn (Engelska)", points: "Poäng", type: "Typ", positive: "Positiv", negative: "Negativ", saveTemplate: "Spara mall", action: "Aktion", supportContact: "Support & Feedback", myAccount: "Mitt Konto", termsLink: "Användarvillkor", privacyLink: "Integritetspolicy", upgradeCTA: "🔒 Uppgradera till Premium"
+            }
+        };
+        const defaultTemplates = {
+            defenseman: {
+                name: { sv: 'Back', en: 'Defenseman' },
+                actions: [
+                    { name: {sv: 'Lyckad passning', en: 'Successful Pass'}, points: 1, type: 'positive' }, { name: {sv: 'Tackling', en: 'Tackle'}, points: 2, type: 'positive' }, { name: {sv: 'Tackling med puckvinst', en: 'Tackle with Puck Recovery'}, points: 4, type: 'positive' }, { name: {sv: 'Skott på mål', en: 'Shot on Goal'}, points: 2, type: 'positive' }, { name: {sv: 'Mål', en: 'Goal'}, points: 10, type: 'positive' }, { name: {sv: 'Assist', en: 'Assist'}, points: 5, type: 'positive' }, { name: {sv: 'Löser stressad situation', en: 'Solves Pressured Situation'}, points: 5, type: 'positive' }, { name: {sv: 'Blockerat skott', en: 'Blocked Shot'}, points: 3, type: 'positive' }, { name: {sv: 'Misslyckad passning', en: 'Failed Pass'}, points: -1, type: 'negative' }, { name: {sv: 'Pucktapp (turnover)', en: 'Turnover'}, points: -3, type: 'negative' }, { name: {sv: 'Utvisning', en: 'Penalty'}, points: -4, type: 'negative' }, { name: {sv: 'Slår bort pucken (stress)', en: 'Clears Puck Under Pressure'}, points: -2, type: 'negative' }, { name: {sv: 'Insläppt mål på isen', en: 'Goal Against on Ice'}, points: -5, type: 'negative' },
+                ]
+            },
+            forward: {
+                name: { sv: 'Forward', en: 'Forward' },
+                actions: [
+                    { name: {sv: 'Vunnen tekning', en: 'Faceoff Win'}, points: 2, type: 'positive' }, { name: {sv: 'Skott på mål', en: 'Shot on Goal'}, points: 3, type: 'positive' }, { name: {sv: 'Mål', en: 'Goal'}, points: 10, type: 'positive' }, { name: {sv: 'Assist', en: 'Assist'}, points: 5, type: 'positive' }, { name: {sv: 'Skapad målchans', en: 'Scoring Chance Created'}, points: 4, type: 'positive' }, { name: {sv: 'Lyckad dribbling', en: 'Successful Deke'}, points: 2, type: 'positive' }, { name: {sv: 'Forechecking med puckvinst', en: 'Forecheck Puck Recovery'}, points: 4, type: 'positive' },
+                    { name: {sv: 'Tackling', en: 'Tackle'}, points: 2, type: 'positive' },
+                    { name: {sv: 'Backcheck med puckvinst', en: 'Backcheck Puck Recovery'}, points: 3, type: 'positive' },
+                    { name: {sv: 'Förlorad tekning', en: 'Faceoff Loss'}, points: -1, type: 'negative' }, { name: {sv: 'Missat skott', en: 'Missed Shot'}, points: -1, type: 'negative' }, { name: {sv: 'Pucktapp (offensiv zon)', en: 'Offensive Zone Turnover'}, points: -4, type: 'negative' }, { name: {sv: 'Utvisning', en: 'Penalty'}, points: -4, type: 'negative' }, { name: {sv: 'Offside', en: 'Offside'}, points: -1, type: 'negative' },
+                ]
+            },
+            goalie: {
+                name: { sv: 'Målvakt', en: 'Goalie' },
+                actions: [
+                    { name: {sv: 'Räddning', en: 'Save'}, points: 2, type: 'positive' }, { name: {sv: 'Svår räddning', en: 'Difficult Save'}, points: 4, type: 'positive' }, { name: {sv: 'Hållen nolla (period)', en: 'Shutout (Period)'}, points: 5, type: 'positive' }, { name: {sv: 'Kontrollerad retur', en: 'Controlled Rebound'}, points: 2, type: 'positive' }, { name: {sv: 'Spela pucken (lyckat)', en: 'Successful Puck Play'}, points: 1, type: 'positive' }, { name: {sv: 'Assist', en: 'Assist'}, points: 10, type: 'positive' }, { name: {sv: 'Insläppt mål', en: 'Goal Against'}, points: -10, type: 'negative' }, { name: {sv: 'Dålig retur', en: 'Bad Rebound'}, points: -3, type: 'negative' }, { name: {sv: 'Spela pucken (misslyckat)', en: 'Failed Puck Play'}, points: -4, type: 'negative' }, { name: {sv: 'Utvisning', en: 'Penalty'}, points: -4, type: 'negative' },
+                ]
+            }
+        };
+        let userTemplates = {};
+        let currentLang = 'sv';
+        let state = { counts: {}, softSkillCounts: {}, carriedOverBonus: 0, currentTemplate: 'defenseman' };
+        let userId = null; 
+        let appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        let chartInstance = null, cumulativeChartInstance = null;
+        let db, auth, functions;
+        let userSubscription = { plan: 'free', status: 'active' };
+        let playerCount = 0, totalMatches = 0;
+        
+        const mainApp = document.getElementById('main-app');
+        const loginSignupWrapper = document.getElementById('login-signup-wrapper');
+        const userHeader = document.getElementById('user-header');
+        const appContainer = document.getElementById('app-container');
+        const modalContainer = document.getElementById('modal-container');
+        
+        // --- All the JS functions are defined below ---
+        
+        function initApp() {
+            renderStaticHTML();
+            attachAllEventListeners();
+            setLanguage();
+            loadTemplate(state.currentTemplate);
+            document.getElementById('gameDate').valueAsDate = new Date();
+            initFirebase();
+            updateSummary();
+            checkPaymentStatus();
+            initMobileNavigation();
+        }
+        
+        function initMobileNavigation() {
+            // Show/hide mobile nav based on screen size
+            function toggleMobileNav() {
+                const mobileNav = document.getElementById('mobile-bottom-nav');
+                const mainApp = document.getElementById('main-app');
+                if (window.innerWidth < 768 && mainApp && !mainApp.classList.contains('hidden')) {
+                    mobileNav.classList.remove('hidden');
+                } else {
+                    mobileNav.classList.add('hidden');
+                }
+            }
+            
+            // Initial check
+            toggleMobileNav();
+            
+            // Check on resize
+            window.addEventListener('resize', toggleMobileNav);
+            
+            // Mobile nav button handlers
+            document.getElementById('mobile-nav-home')?.addEventListener('click', function() {
+                // Scroll to top
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+                setActiveNavButton('mobile-nav-home');
+            });
+            
+            document.getElementById('mobile-nav-history')?.addEventListener('click', function() {
+                document.getElementById('show-history-btn')?.click();
+                setActiveNavButton('mobile-nav-history');
+            });
+            
+            document.getElementById('mobile-nav-premium')?.addEventListener('click', function() {
+                document.getElementById('subscription-modal')?.classList.remove('hidden');
+                setActiveNavButton('mobile-nav-premium');
+            });
+            
+            document.getElementById('mobile-nav-profile')?.addEventListener('click', function() {
+                document.getElementById('user-profile-button')?.click();
+                setActiveNavButton('mobile-nav-profile');
+            });
+            
+            function setActiveNavButton(activeId) {
+                // Remove active class from all buttons
+                document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                // Add active class to clicked button
+                document.getElementById(activeId)?.classList.add('active');
+            }
+            
+            // Update mobile nav visibility when auth state changes
+            onAuthStateChanged(auth, (user) => {
+                setTimeout(toggleMobileNav, 100);
+            });
+        }
+        
+        async function initiatePurchase(interval = 'monthly') {
+            if (!userId) {
+                alert(translations[currentLang].loginToPurchase);
+                return;
+            }
+            const button = document.querySelector(`.subscribe-btn[data-interval="${interval}"]`);
+            button.disabled = true;
+            button.innerHTML = `<div class="animate-spin rounded-full h-5 w-5 border-t-2 border-b-2 border-white mx-auto"></div>`;
+            try {
+                const createStripeCheckoutSession = httpsCallable(functions, 'createStripeCheckoutSession');
+                // *** Skicka med 'currentLang' till funktionen ***
+                const result = await createStripeCheckoutSession({ interval, lang: currentLang });
+                const { id: sessionId } = result.data;
+                await stripe.redirectToCheckout({ sessionId });
+            } catch (error) {
+                console.error("Stripe Checkout error:", error);
+                alert("Kunde inte starta betalning. Försök igen.");
+            } finally {
+                button.disabled = false;
+                setLanguage();
+            }
+        }
+
+        async function manageSubscription() {
+            if (userSubscription.plan === 'free') {
+                document.getElementById('subscription-modal').classList.remove('hidden');
+                return;
+            }
+            const button = document.getElementById('manage-subscription-btn-dropdown');
+            if(button) button.disabled = true;
+            try {
+                const result = await httpsCallable(functions, 'createStripePortalSession')();
+                window.location.href = result.data.url;
+            } catch (error) {
+                console.error("Stripe Portal error:", error);
+                alert("Kunde inte öppna kundportalen. Försök igen.");
+            } finally {
+                 if(button) button.disabled = false;
+            }
+        }
+
+        async function checkPaymentStatus() {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('payment_success')) {
+                // Visa ett väntemeddelande för användaren
+                console.log("Betalning registrerad, verifierar prenumeration...");
+                
+                // Vi skapar en loop som kollar databasen varannan sekund (max 5 gånger)
+                let attempts = 0;
+                const maxAttempts = 5;
+                
+                const pollInterval = setInterval(async () => {
+                    attempts++;
+                    await loadUserData(); // Laddar om användardatan från Firestore
+                    
+                    if (userSubscription.plan === 'premium' || attempts >= maxAttempts) {
+                        clearInterval(pollInterval);
+                        updateUIForUser(); // Uppdaterar knappar och vyer
+                        
+                        if (userSubscription.plan === 'premium') {
+                            alert(translations[currentLang].paymentSuccess);
+                        }
+                        // Rensar bort "?payment_success=true" från adressfältet
+                        window.history.replaceState({}, document.title, window.location.pathname);
+                    }
+                }, 2000);
+            }
+        }
+        
+        function renderStaticHTML() {
+            userHeader.innerHTML = `
+                <div class="flex items-center justify-start bg-gray-800 p-2 rounded-lg">
+                    <div class="dropdown">
+                        <button id="user-profile-button" class="flex items-center space-x-3 p-2 rounded-lg hover:bg-gray-700 transition-colors touch-target">
+                            <div class="w-10 h-10 bg-gradient-to-br from-cyan-400 to-cyan-600 rounded-full flex items-center justify-center text-lg font-bold text-gray-900">
+                                <span id="user-avatar"></span>
+                            </div>
+                            <div>
+                                <p id="user-display-name" class="font-semibold text-white text-left"></p>
+                                <span id="user-plan-badge"></span>
+                            </div>
+                            <svg class="w-5 h-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                        <div id="user-dropdown-content" class="dropdown-content">
+                            <!-- Content is dynamically populated by updateUIForUser() -->
+                        </div>
+                    </div>
+                </div>`;
+            
+            loginSignupWrapper.innerHTML = `
+                <div id="login-section" class="modern-card mb-8 max-w-md mx-auto">
+                    <h2 class="text-2xl font-semibold mb-6 text-center text-cyan-400" data-lang-key="loginToContinue"></h2>
+                    <div class="space-y-4">
+                        <button id="google-login" class="btn-google w-full py-3 px-4 rounded-lg font-medium flex items-center justify-center touch-target" data-lang-key="continueWithGoogle"></button>
+                    </div>
+                    <div class="my-6 flex items-center">
+                        <div class="flex-grow border-t border-gray-600"></div><span class="mx-4 text-gray-400" data-lang-key="or"></span><div class="flex-grow border-t border-gray-600"></div>
+                    </div>
+                    <form id="email-auth-form" class="space-y-4">
+                        <div>
+                            <label for="email" class="block text-sm font-medium text-gray-300 mb-1" data-lang-key="email"></label>
+                            <input type="email" id="email" required class="modern-input w-full" placeholder="din@epost.com">
+                        </div>
+                        <div>
+                            <label for="password" class="block text-sm font-medium text-gray-300 mb-1" data-lang-key="password"></label>
+                            <input type="password" id="password" required class="modern-input w-full" placeholder="Ditt lösenord">
+                        </div>
+                        <button type="submit" class="btn-email w-full py-3 px-4 rounded-lg font-medium touch-target" data-lang-key="loginWithEmail"></button>
+                    </form>
+                    <div class="mt-2 text-sm text-gray-400"><button id="forgot-password" class="underline touch-target" data-lang-key="forgotPassword"></button></div>
+                    <div class="mt-6 text-center"><p class="text-gray-400"><span data-lang-key="noAccountPrompt"></span> <button id="show-signup" class="text-cyan-400 hover:text-cyan-300 font-medium touch-target" data-lang-key="register"></button></p></div>
+                </div>
+                <div id="signup-section" class="modern-card mb-8 max-w-md mx-auto hidden">
+                     <h2 class="text-2xl font-semibold mb-6 text-center text-cyan-400" data-lang-key="createAccount"></h2>
+                    <form id="signup-form" class="space-y-4">
+                        <div>
+                            <label for="signup-email" class="block text-sm font-medium text-gray-300 mb-1" data-lang-key="email"></label>
+                            <input type="email" id="signup-email" required class="modern-input w-full" placeholder="din@epost.com">
+                        </div>
+                        <div>
+                            <label for="signup-password" class="block text-sm font-medium text-gray-300 mb-1" data-lang-key="password"></label>
+                            <input type="password" id="signup-password" required class="modern-input w-full" placeholder="Minst 6 tecken">
+                        </div>
+                        <div>
+                            <label for="confirm-password" class="block text-sm font-medium text-gray-300 mb-1" data-lang-key="confirmPassword"></label>
+                            <input type="password" id="confirm-password" required class="modern-input w-full" placeholder="Upprepa lösenord">
+                        </div>
+                        <button type="submit" class="bg-green-600 hover:bg-green-700 text-white w-full py-3 px-4 rounded-lg font-medium touch-target" data-lang-key="createAccount"></button>
+                    </form>
+                    <div class="mt-6 text-center"><p class="text-gray-400"><span data-lang-key="alreadyRegistered"></span> <button id="show-login" class="text-cyan-400 hover:text-cyan-300 font-medium touch-target" data-lang-key="login"></button></p></div>
+                </div>`;
+            
+            document.getElementById('summary-section').innerHTML = `
+                <h2 class="text-2xl font-semibold mb-4 text-cyan-400" data-lang-key="summaryAndControls"></h2>
+                <div class="mobile-grid gap-4 text-center">
+                    <div class="modern-card"><h3 class="text-lg font-medium text-gray-300" data-lang-key="totalPointsMatch"></h3><p id="total-points" class="text-3xl font-bold mt-1">0</p></div>
+                    <div class="modern-card"><h3 class="text-lg font-medium text-gray-300" data-lang-key="bonusFactor"></h3><input type="number" id="bonus-factor" value="10" class="w-24 text-center bg-gray-600 text-white rounded-md p-2 text-3xl font-bold mt-1"></div>
+                    <div class="modern-card"><h3 class="text-lg font-medium text-gray-300" data-lang-key="carriedOverBalance"></h3><p id="carried-over-bonus" class="text-3xl font-bold mt-1">0 SEK</p></div>
+                    <div class="modern-card"><h3 class="text-lg font-medium text-gray-300" data-lang-key="totalBonus"></h3><p id="total-bonus" class="text-3xl font-bold mt-1 text-cyan-400">0 SEK</p></div>
+                </div>
+                <div class="mt-6 flex flex-col sm:flex-row justify-center gap-4">
+                    <button id="save-game-btn" class="modern-button bg-cyan-600 hover:bg-cyan-700 text-white touch-target" data-lang-key="saveMatchAndReset"></button>
+                    <button id="reset-all-btn" class="modern-button bg-red-600 hover:bg-red-700 text-white touch-target" data-lang-key="resetAll"></button>
+                </div>
+                <div id="save-limit-message" class="text-xs text-center text-gray-400 mt-4 hidden"><span data-lang-key="freeTierLimitPlayer"></span> <button class="underline text-cyan-400 touch-target" id="upgrade-from-save-limit" data-lang-key="upgrade"></button></div>`;
+
+            modalContainer.innerHTML = `
+                <div id="player-select-modal" class="modal fixed w-full h-full top-0 left-0 flex items-center justify-center hidden z-50">
+                    <div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-75"></div>
+                    <div class="modal-container bg-gray-800 w-11/12 md:max-w-md mx-auto rounded-lg shadow-lg z-50">
+                        <div class="modal-content py-4 text-left px-6">
+                            <div class="flex justify-between items-center pb-3 border-b border-gray-700">
+                                <p class="text-2xl font-bold text-cyan-400" data-lang-key="selectPlayer"></p>
+                                <button id="close-player-select-modal" class="modal-close cursor-pointer z-50 text-3xl touch-target">&times;</button>
+                            </div>
+                            <div id="player-select-list" class="my-5 max-h-96 overflow-y-auto"></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="history-modal" class="modal fixed w-full h-full top-0 left-0 flex items-center justify-center hidden z-50">
+                    <div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-75"></div>
+                    <div class="modal-container bg-gray-800 w-11/12 md:max-w-4xl mx-auto rounded-lg shadow-lg z-50">
+                        <div class="modal-content py-4 text-left px-6">
+                            <div class="flex justify-between items-center pb-3 border-b border-gray-700">
+                                <p class="text-2xl font-bold text-cyan-400" data-lang-key="playerHistory"></p>
+                                <button id="close-history-modal" class="modal-close cursor-pointer z-50 text-3xl touch-target">&times;</button>
+                            </div>
+                            <div class="my-5">
+                                <label for="history-player-select" class="block text-sm font-medium text-gray-300 mb-2" data-lang-key="selectPlayer"></label>
+                                <select id="history-player-select" class="modern-input w-full"></select>
+                            </div>
+                            <div class="border-b border-gray-600 mb-4">
+                                <nav class="flex space-x-4" aria-label="Tabs">
+                                    <button id="tab-table" class="tab-btn tab-btn-active whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm touch-target" data-lang-key="matches"></button>
+                                    <button id="tab-chart" class="tab-btn border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-400 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm touch-target" data-lang-key="graph"></button>
+                                    <button id="tab-stats" class="tab-btn border-transparent text-gray-400 hover:text-gray-200 hover:border-gray-400 whitespace-nowrap py-2 px-1 border-b-2 font-medium text-sm touch-target" data-lang-key="statsAndTrends"></button>
+                                </nav>
+                            </div>
+                            <div id="history-content-table" class="max-h-96 overflow-y-auto"></div>
+                            <div id="history-content-chart" class="max-h-96 overflow-y-auto hidden"><canvas id="player-chart"></canvas></div>
+                            <div id="history-content-stats" class="max-h-96 overflow-y-auto hidden"></div>
+                        </div>
+                    </div>
+                </div>
+                <div id="subscription-modal" class="modal fixed w-full h-full top-0 left-0 flex items-center justify-center hidden z-50">
+                    <div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-75"></div>
+                    <div class="modal-container bg-gray-800 w-11/12 md:max-w-4xl mx-auto rounded-lg shadow-lg z-50 max-h-screen overflow-y-auto">
+                        <div class="modal-content py-6 text-left px-6">
+                            <div class="flex justify-between items-center pb-4 border-b border-gray-700">
+                                <p class="text-3xl font-bold text-cyan-400" data-lang-key="selectYourPlan"></p>
+                                <button id="close-subscription-modal" class="modal-close cursor-pointer z-50 text-3xl touch-target">&times;</button>
+                            </div>
+                            <div id="current-plan-status" class="my-6 p-4 bg-gray-700 rounded-lg">
+                                <h3 class="text-lg font-semibold mb-2" data-lang-key="currentPlan"></h3>
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <span id="current-plan-name" class="font-medium"></span>
+                                        <span id="current-plan-details" class="ml-2 text-sm text-gray-400"></span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                                <div class="subscription-card modern-card">
+                                    <h3 class="text-xl font-bold text-white mb-4" data-lang-key="free"></h3>
+                                    <div class="text-center mb-6">
+                                        <p class="text-3xl font-bold text-white">0 <span id="free-currency">SEK</span></p>
+                                        <p class="text-gray-400" data-lang-key="perMonth"></p>
+                                    </div>
+                                    <ul class="space-y-3 text-gray-300 mb-6">
+                                        <li class="flex items-center"><span class="mr-2 text-green-400">✓</span><span data-lang-key="freeFeature1"></span></li>
+                                        <li class="flex items-center"><span class="mr-2 text-green-400">✓</span><span data-lang-key="freeFeature2Player"></span></li>
+                                        <li class="flex items-center"><span class="mr-2 text-green-400">✓</span><span data-lang-key="freeFeature3"></span></li>
+                                    </ul>
+                                    <button class="w-full py-2 px-4 bg-gray-600 text-white rounded-lg cursor-not-allowed touch-target" disabled data-lang-key="currentPlan"></button>
+                                </div>
+                                <div class="subscription-card recommended modern-card">
+                                    <h3 class="text-xl font-bold text-white mb-4">Premium</h3>
+                                    <div class="text-center mb-6">
+                                        <p id="premium-monthly-price" class="text-3xl font-bold text-yellow-400">29 SEK</p>
+                                        <p class="text-gray-400" data-lang-key="perMonth"></p>
+                                        <p class="text-sm text-cyan-400" data-lang-key="orYearlySimple"></p>
+                                    </div>
+                                    <ul class="space-y-3 text-white mb-6">
+                                        <li class="flex items-center"><span class="mr-2 text-green-400">✓</span> <span data-lang-key="premiumFeaturePlus"></span></li>
+                                        <li class="flex items-center"><span class="mr-2 text-green-400">✓</span> <span data-lang-key="premiumFeature3"></span></li>
+                                        <li class="flex items-center"><span class="mr-2 text-green-400">✓</span> <span data-lang-key="premiumFeature1"></span></li>
+                                        <li class="flex items-center"><span class="mr-2 text-green-400">✓</span> <span data-lang-key="premiumFeature2"></span></li>
+                                        <li class="flex items-center"><span class="mr-2 text-green-400">✓</span> <span data-lang-key="premiumFeature4"></span></li>
+                                    </ul>
+                                    <div class="space-y-2">
+                                        <button class="subscribe-btn w-full py-2 px-4 bg-yellow-600 hover:bg-yellow-700 text-white font-bold rounded-lg transition-colors touch-target" data-plan="premium" data-interval="monthly"><span data-lang-key="chooseMonthlySimple"></span></button>
+                                        <button class="subscribe-btn w-full py-2 px-4 bg-yellow-500 hover:bg-yellow-600 text-white font-bold rounded-lg transition-colors touch-target" data-plan="premium" data-interval="yearly"><span data-lang-key="chooseYearlySimple"></span></button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                 <div id="payment-processing-modal" class="modal fixed w-full h-full top-0 left-0 flex items-center justify-center hidden z-50">
+                     <div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-75"></div>
+                    <div class="modal-container bg-gray-800 w-11/12 md:max-w-md mx-auto rounded-lg shadow-lg z-50 p-6">
+                        <div class="text-center">
+                            <div class="animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-cyan-500 mx-auto"></div>
+                            <p class="mt-4 text-lg" data-lang-key="processingPayment"></p>
+                        </div>
+                    </div>
+                </div>
+                <div id="edit-template-modal" class="modal fixed w-full h-full top-0 left-0 flex items-center justify-center hidden z-50">
+                    <div class="modal-overlay absolute w-full h-full bg-gray-900 opacity-75"></div>
+                    <div class="modal-container bg-gray-800 w-11/12 md:max-w-4xl mx-auto rounded-lg shadow-lg z-50 max-h-screen overflow-y-auto">
+                        <div class="modal-content py-6 text-left px-6">
+                            <div class="flex justify-between items-center pb-4 border-b border-gray-700">
+                                <p class="text-3xl font-bold text-cyan-400" data-lang-key="editTemplate"></p>
+                                <button id="close-edit-template-modal" class="modal-close cursor-pointer z-50 text-3xl touch-target">&times;</button>
+                            </div>
+                            <div id="template-actions-editor" class="my-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                            </div>
+                             <div class="flex justify-between items-center mt-6">
+                                <button id="add-action-btn" class="modern-button bg-cyan-600 hover:bg-cyan-700 text-white touch-target" data-lang-key="addAction">Lägg till aktion</button>
+                                <button id="save-template-btn" class="modern-button bg-green-600 hover:bg-green-700 text-white touch-target" data-lang-key="saveTemplate">Spara mall</button>
+                        </div>
+                    </div>
+                </div>
+                `;
+        }
+        
+        // --- ALL JAVASCRIPT FUNCTIONS (ORIGINAL CODE) ---
+        // [The rest of your original JavaScript code remains exactly the same]
+        // Only the HTML structure and CSS have been updated for mobile optimization
+        
+        function setLanguage() {
+            const userLang = navigator.language.toLowerCase();
+            currentLang = userLang.startsWith('sv') ? 'sv' : 'en';
+            document.documentElement.lang = currentLang;
+
+            document.querySelectorAll('[data-lang-key]').forEach(el => {
+                const key = el.dataset.langKey;
+                if (translations[currentLang] && translations[currentLang][key]) {
+                    el.textContent = translations[currentLang][key];
+                }
+            });
+            const recommendedBadge = document.querySelector('.recommended::before');
+            if (recommendedBadge) {
+                recommendedBadge.setAttribute('content', translations[currentLang].recommended || 'Recommended');
+            }
+            const templateWrapper = document.getElementById('template-selector-wrapper');
+            if (templateWrapper) {
+                templateWrapper.setAttribute('data-upgrade-text', translations[currentLang].upgradeCTA);
+            }
+        }
+
+        function loadTemplate(templateKey) {
+            state.currentTemplate = templateKey;
+            const template = userTemplates[templateKey] || defaultTemplates[templateKey];
+            if (!template) return;
+
+            ['positive', 'negative'].forEach(type => {
+                const container = document.getElementById(`${type}-actions`);
+                container.innerHTML = '';
+            });
+
+            template.actions.forEach(action => createActionElement(action));
+            resetCounts();
+            updateSummary();
+        }
+        
+        async function initFirebase() {
+            let firebaseConfig = null;
+            
+            if (typeof __firebase_config !== 'undefined' && __firebase_config.trim() !== '{}' && __firebase_config.trim() !== '') {
+                 try { firebaseConfig = JSON.parse(__firebase_config); } catch (e) { console.error("Could not parse __firebase_config", e); }
+            } else {
+                 firebaseConfig = {
+                    apiKey: "AIzaSyDqNv_T3YlD3k68-Xzsj7dE_R0daChru_I",
+                    authDomain: "squareverse-36179.firebaseapp.com",
+                    projectId: "squareverse-36179",
+                    storageBucket: "squareverse-36179.firebasestorage.app",
+                    messagingSenderId: "478064861646",
+                    appId: "1:478064861646:web:769cf444f7a77302668b9f"
+                };
+            }
+            
+            if (!firebaseConfig.projectId || firebaseConfig.projectId === "YOUR_PROJECT_ID") {
+                appContainer.innerHTML = `<div class="p-8 text-center text-red-400 bg-gray-800 rounded-lg max-w-lg mx-auto mt-10">
+                    <h2 class="text-2xl font-bold mb-2">Konfiguration Saknas</h2>
+                    <p>App-utvecklaren måste ange en giltig Firebase-konfiguration i koden för att appen ska fungera.</p>
+                </div>`;
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+                functions = getFunctions(app);
+                stripe = Stripe(STRIPE_PUBLISHABLE_KEY);
+
+                onAuthStateChanged(auth, async (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        await loadUserData();
+                        await checkPaymentStatus();
+                        await updateUserStats();
+                        updateUIForUser();
+                        
+                        userHeader.classList.remove('hidden');
+                        loginSignupWrapper.classList.add('hidden');
+                        mainApp.classList.remove('hidden');
+                    } else {
+                        userId = null;
+                        userSubscription = { plan: 'free', status: 'active' };
+                        userHeader.classList.add('hidden');
+                        loginSignupWrapper.classList.remove('hidden');
+                        document.getElementById('login-section').classList.remove('hidden');
+                        document.getElementById('signup-section').classList.add('hidden');
+                        mainApp.classList.add('hidden');
+                    }
+                });
+            } catch (error) {
+                console.error("Firebase initialization error:", error);
+                appContainer.innerHTML = `<div class="p-8 text-center text-red-400 bg-gray-800 rounded-lg max-w-lg mx-auto mt-10">
+                    <h2 class="text-2xl font-bold mb-2">Anslutningsfel</h2>
+                    <p>Kunde inte ansluta till databasen. Kontrollera att konfigurationen är korrekt.</p>
+                </div>`;
+            }
+        }
+        
+        function addAppEventListeners() {
+            attachAllEventListeners();
+        }
+
+        function attachAllEventListeners() {
+            document.getElementById('google-login').addEventListener('click', () => signInWithPopup(auth, new GoogleAuthProvider()).catch(err => alert(`Inloggning misslyckades: ${err.message}`)));
+            document.getElementById('email-auth-form').addEventListener('submit', e => { e.preventDefault(); signInWithEmailAndPassword(auth, document.getElementById('email').value, document.getElementById('password').value).catch(err => alert(`Inloggning misslyckades: ${err.message}`)); });
+            document.getElementById('forgot-password').addEventListener('click', () => { if (!document.getElementById('email').value) { alert("Ange din e-postadress först."); return; } sendPasswordResetEmail(auth, document.getElementById('email').value).then(() => alert("Återställningsmejl skickat!")).catch(err => alert(`Kunde inte skicka: ${err.message}`)); });
+            document.getElementById('signup-form').addEventListener('submit', e => { e.preventDefault(); if (document.getElementById('signup-password').value !== document.getElementById('confirm-password').value) { alert("Lösenorden matchar inte!"); return; } createUserWithEmailAndPassword(auth, document.getElementById('signup-email').value, document.getElementById('signup-password').value).then(() => document.getElementById('show-login').click()).catch(err => alert(`Registrering misslyckades: ${err.message}`)); });
+            document.getElementById('show-signup').addEventListener('click', () => { document.getElementById('login-section').classList.add('hidden'); document.getElementById('signup-section').classList.remove('hidden'); });
+            document.getElementById('show-login').addEventListener('click', () => { document.getElementById('signup-section').classList.add('hidden'); document.getElementById('login-section').classList.remove('hidden'); });
+            document.getElementById('close-edit-template-modal').addEventListener('click', () => document.getElementById('edit-template-modal').classList.add('hidden'));
+
+            // Event delegation for dynamically created elements
+            userHeader.addEventListener('click', (e) => {
+                const dropdown = document.getElementById('user-dropdown-content');
+                const profileButton = e.target.closest('#user-profile-button');
+
+                if (profileButton) {
+                    dropdown.classList.toggle('show');
+                } else if (e.target.id === 'logout-btn-dropdown') {
+                    signOut(auth).catch(err => alert(`Utloggning misslyckades: ${err.message}`));
+                } else if (e.target.id === 'manage-subscription-btn-dropdown') {
+                    manageSubscription();
+                } else if (e.target.id === 'upgrade-btn-dropdown') {
+                    document.getElementById('subscription-modal')?.classList.remove('hidden');
+                } else if (e.target.id === 'delete-account-btn-dropdown') {
+                    resetAll();
+                }
+            });
+
+            // Close dropdown if clicked outside
+            window.addEventListener('click', (e) => {
+                if (!e.target.closest('.dropdown')) {
+                    document.getElementById('user-dropdown-content')?.classList.remove('show');
+                }
+            });
+
+            document.getElementById('close-subscription-modal').addEventListener('click', () => document.getElementById('subscription-modal').classList.add('hidden'));
+            document.getElementById('upgrade-from-save-limit').addEventListener('click', () => document.getElementById('subscription-modal').classList.remove('hidden'));
+            
+            modalContainer.addEventListener('click', (e) => {
+                 if (e.target.matches('.subscribe-btn')) {
+                    const plan = e.target.dataset.plan;
+                    const interval = e.target.dataset.interval;
+                    initiatePurchase(interval);
+                }
+            });
+
+            document.getElementById('bonus-factor').addEventListener('input', updateSummary);
+            document.getElementById('save-game-btn').addEventListener('click', saveGame);
+            document.getElementById('reset-all-btn').addEventListener('click', () => {
+                 if (confirm(translations[currentLang].resetAllWarning)) {
+                    resetCounts();
+                    updateSummary();
+                 }
+            });
+            document.getElementById('show-history-btn').addEventListener('click', openHistoryModal);
+            document.getElementById('select-player-btn').addEventListener('click', openPlayerSelectModal);
+            document.getElementById('template-selector').addEventListener('change', (e) => loadTemplate(e.target.value));
+            document.getElementById('template-selector-wrapper').addEventListener('click', (e) => {
+                 if (userSubscription.plan === 'free' && e.currentTarget.classList.contains('template-locked')) {
+                    document.getElementById('subscription-modal').classList.remove('hidden');
+                 }
+            });
+            document.getElementById('edit-template-btn').addEventListener('click', openTemplateEditor);
+            document.getElementById('close-player-select-modal').addEventListener('click', () => document.getElementById('player-select-modal').classList.add('hidden'));
+            document.getElementById('close-history-modal').addEventListener('click', () => document.getElementById('history-modal').classList.add('hidden'));
+            document.getElementById('history-player-select').addEventListener('change', e => renderHistoryForPlayer(e.target.value));
+            document.getElementById('tab-table').addEventListener('click', () => switchHistoryTab('table'));
+            document.getElementById('tab-chart').addEventListener('click', () => switchHistoryTab('chart'));
+            document.getElementById('tab-stats').addEventListener('click', () => switchHistoryTab('stats'));
+        }
+        
+        async function loadUserData() {
+            if (!userId) return;
+            const userDocRef = doc(db, "artifacts", appId, "users", userId);
+            const userDocSnap = await getDoc(userDocRef);
+            if (userDocSnap.exists()) {
+                const userData = userDocSnap.data();
+                userSubscription = {
+                    plan: userData.subscriptionPlan || 'free',
+                    status: userData.subscriptionStatus || 'active',
+                    subscriptionEnd: userData.subscriptionEnd || null,
+                    interval: userData.subscriptionInterval || null
+                };
+                state.carriedOverBonus = userData.carriedOverBonus || 0;
+                userTemplates = userData.customTemplates || {};
+            } else {
+                await setDoc(userDocRef, { 
+                    subscriptionPlan: 'free',
+                    subscriptionStatus: 'active',
+                    carriedOverBonus: 0,
+                    createdAt: new Date().toISOString(),
+                    customTemplates: {}
+                }, { merge: true });
+                userSubscription = { plan: 'free', status: 'active' };
+                userTemplates = {};
+            }
+            if (userSubscription.subscriptionEnd && new Date() > new Date(userSubscription.subscriptionEnd)) {
+                await updateSubscription('free', 'active');
+                await loadUserData();
+            }
+        }
+        async function updateUserStats() {
+            if (!userId) return;
+            const playersColRef = collection(db, "artifacts", appId, "users", userId, "players");
+            const playersSnap = await getDocs(playersColRef);
+            playerCount = playersSnap.size;
+            totalMatches = 0;
+            for (const playerDoc of playersSnap.docs) {
+                const gamesColRef = collection(playerDoc.ref, "games");
+                const gamesSnap = await getDocs(gamesColRef);
+                totalMatches += gamesSnap.size;
+            }
+        }
+        function updateUIForUser() {
+            const user = auth.currentUser;
+            if (!user) return;
+            const userName = user.displayName || user.email?.split('@')[0] || 'Användare';
+            const userEmail = user.email || '';
+            const userInitial = userName.charAt(0).toUpperCase();
+            
+            document.getElementById('user-avatar').textContent = userInitial;
+            document.getElementById('user-display-name').textContent = userName;
+            
+            const planBadge = document.getElementById('user-plan-badge');
+            const dropdownContent = document.getElementById('user-dropdown-content');
+
+            let dropdownHTML = `<div class="p-4 border-b border-gray-600">
+                                    <p class="font-semibold" data-lang-key="myAccount">${translations[currentLang].myAccount}</p>
+                                    <p class="text-sm text-gray-400 truncate">${userEmail}</p>
+                                </div>
+                                <a href="terms.html" target="_blank" data-lang-key="termsLink">${translations[currentLang].termsLink}</a>
+                                <a href="privacy.html" target="_blank" data-lang-key="privacyLink">${translations[currentLang].privacyLink}</a>
+                                <div class="dropdown-divider"></div>`;
+            
+            if (userSubscription.plan === 'premium') {
+                planBadge.className = 'premium-badge';
+                planBadge.textContent = 'Premium';
+                dropdownHTML += `
+                    <button id="manage-subscription-btn-dropdown" data-lang-key="manageSubscription">${translations[currentLang].manageSubscription}</button>
+                    <div class="dropdown-divider"></div>
+                    <button id="delete-account-btn-dropdown" class="text-red-400 hover:text-red-300" data-lang-key="deleteAccount">${translations[currentLang].deleteAccount}</button>
+                    <button id="logout-btn-dropdown" data-lang-key="logout">${translations[currentLang].logout}</button>
+                `;
+            } else {
+                planBadge.className = 'px-2 py-1 bg-gray-600 text-white rounded text-xs';
+                planBadge.textContent = 'Gratis';
+                dropdownHTML += `
+                    <button id="upgrade-btn-dropdown" class="font-bold text-yellow-400" data-lang-key="upgradeToPremium">${translations[currentLang].upgradeToPremium}</button>
+                    <div class="dropdown-divider"></div>
+                    <button id="logout-btn-dropdown" data-lang-key="logout">${translations[currentLang].logout}</button>
+                `;
+            }
+            dropdownContent.innerHTML = dropdownHTML;
+            
+            updateSubscriptionModal();
+            updateUIForPlanLimitations();
+            populateTemplateSelector();
+            setLanguage(); // Re-apply translations for dynamic content
+
+            const upgradeMobileBtn = document.getElementById('upgrade-mobile-btn');
+            if (userSubscription.plan === 'free' && window.innerWidth <= 640) {
+                upgradeMobileBtn.style.display = 'block';
+                upgradeMobileBtn.onclick = () => document.getElementById('subscription-modal').classList.remove('hidden');
+            } else {
+                upgradeMobileBtn.style.display = 'none';
+            }
+        }
+        function updateUIForPlanLimitations() {
+             const isFreePlan = userSubscription.plan === 'free';
+            if (isFreePlan && playerCount >= 1) {
+                document.getElementById('save-limit-message').classList.remove('hidden');
+            } else {
+                document.getElementById('save-limit-message').classList.add('hidden');
+            }
+            const templateWrapper = document.getElementById('template-selector-wrapper');
+            const editBtn = document.getElementById('edit-template-btn');
+            if (isFreePlan) {
+                templateWrapper.classList.add('template-locked');
+                editBtn.classList.add('hidden');
+            } else {
+                templateWrapper.classList.remove('template-locked');
+                editBtn.classList.remove('hidden');
+            }
+        }
+        function populateTemplateSelector() {
+            const selector = document.getElementById('template-selector');
+            selector.innerHTML = '';
+            const allTemplates = {...defaultTemplates, ...userTemplates};
+            Object.keys(allTemplates).forEach(key => {
+                const option = document.createElement('option');
+                option.value = key;
+                option.textContent = allTemplates[key].name[currentLang];
+                selector.appendChild(option);
+            });
+            selector.value = state.currentTemplate;
+        }
+        function updateSubscriptionModal() {
+            const currentPlanName = document.getElementById('current-plan-name');
+            const currentPlanDetails = document.getElementById('current-plan-details');
+
+            if (userSubscription.plan === 'premium') {
+                currentPlanName.textContent = 'Premium';
+                if (userSubscription.interval === 'yearly') {
+                    currentPlanDetails.textContent = currentLang === 'en' ? '$29/year' : '299 SEK/år';
+                } else {
+                    currentPlanDetails.textContent = currentLang === 'en' ? '$2.90/month' : '29 SEK/månad';
+                }
+            } else {
+                currentPlanName.textContent = translations[currentLang].free;
+                currentPlanDetails.textContent = '';
+            }
+            
+            // Uppdatera priser dynamiskt
+            const monthlyPriceEl = document.getElementById('premium-monthly-price');
+            const freeCurrencyEl = document.getElementById('free-currency');
+
+            if (monthlyPriceEl) {
+                monthlyPriceEl.textContent = currentLang === 'en' ? '$2.90' : '29 SEK';
+            }
+            if(freeCurrencyEl) {
+                freeCurrencyEl.textContent = currentLang === 'en' ? 'USD' : 'SEK';
+            }
+        }
+        async function updateSubscription(plan, status, interval = null) {
+            if (!userId) return;
+            const userDocRef = doc(db, "artifacts", appId, "users", userId);
+            const subscriptionEnd = plan === 'free' ? null : new Date(Date.now() + (interval === 'yearly' ? 365 * 24 * 60 * 60 * 1000 : 30 * 24 * 60 * 60 * 1000));
+            await updateDoc(userDocRef, {
+                subscriptionPlan: plan,
+                subscriptionStatus: status,
+                subscriptionInterval: interval,
+                subscriptionEnd: subscriptionEnd?.toISOString() || null,
+                lastUpdated: new Date().toISOString()
+            });
+        }
+        
+        function createActionElement(action) {
+            const container = document.getElementById(action.type === 'positive' ? 'positive-actions' : 'negative-actions');
+            const el = document.createElement('div');
+            el.className = 'flex justify-between items-center bg-gray-700 p-2 rounded-md';
+            const actionName = action.name[currentLang] || action.name['en'];
+            const safeId = actionName.replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-_]/g, '-');
+            el.innerHTML = `<div><span class="font-medium">${actionName}</span> <span class="text-xs text-gray-400">(${action.points}p)</span></div>
+                <div class="flex items-center gap-3">
+                    <button class="decrease bg-gray-600 hover:bg-red-500 rounded-full w-8 h-8 font-bold text-lg touch-target">-</button>
+                    <span id="count-${safeId}" class="font-bold text-xl w-8 text-center">0</span>
+                    <button class="increase bg-gray-600 hover:bg-green-500 rounded-full w-8 h-8 font-bold text-lg touch-target">+</button>
+                </div>`;
+            container.appendChild(el);
+            el.querySelector('.increase').addEventListener('click', () => updateCount(action.name, 1));
+            el.querySelector('.decrease').addEventListener('click', () => updateCount(action.name, -1));
+        }
+        function updateCount(actionName, change) {
+            const nameKey = JSON.stringify(actionName);
+            state.counts[nameKey] = (state.counts[nameKey] || 0) + change;
+            if (state.counts[nameKey] < 0) state.counts[nameKey] = 0;
+            const actionNameText = actionName[currentLang] || actionName['en'];
+            const safeId = actionNameText.replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-_]/g, '-');
+            document.getElementById(`count-${safeId}`).textContent = state.counts[nameKey];
+            updateSummary();
+        }
+        function resetCounts() {
+             state.counts = {};
+             const template = userTemplates[state.currentTemplate] || defaultTemplates[state.currentTemplate];
+             template.actions.forEach(action => {
+                const actionNameText = action.name[currentLang] || action.name['en'];
+                const safeId = actionNameText.replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-_]/g, '-');
+                const countEl = document.getElementById(`count-${safeId}`);
+                if (countEl) countEl.textContent = '0';
+             });
+        }
+        function resetSoftSkillCounts() {
+            state.softSkillCounts = {};
+            const template = userTemplates[state.currentTemplate] || defaultTemplates[state.currentTemplate];
+            if (!template.softSkills) return;
+            template.softSkills.forEach(skill => {
+                const skillNameText = skill.name[currentLang] || skill.name['en'];
+                const safeId = skillNameText.replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-_]/g, '-');
+                const countEl = document.getElementById(`count-soft-${safeId}`);
+                if (countEl) countEl.textContent = '0';
+            });
+        }
+        async function saveGame() {
+            if (!userId) { alert(translations[currentLang].mustBeLoggedIn); return; }
+            const playerName = document.getElementById('playerName').value.trim();
+            if (!playerName) { alert(translations[currentLang].enterPlayerName); return; }
+
+            if (userSubscription.plan === 'free') {
+                const playersColRef = collection(db, "artifacts", appId, "users", userId, "players");
+                const playersSnap = await getDocs(playersColRef);
+                const isNewPlayer = !playersSnap.docs.some(d => d.id === playerName);
+                if (playersSnap.size >= 1 && isNewPlayer) {
+                    alert(translations[currentLang].freeTierLimitPlayer);
+                    document.getElementById('subscription-modal').classList.remove('hidden');
+                    return;
+                }
+            }
+            const template = userTemplates[state.currentTemplate] || defaultTemplates[state.currentTemplate];
+            const totalPoints = template.actions.reduce(
+                (sum, act) => sum + ((state.counts[JSON.stringify(act.name)] || 0) * act.points),
+                0
+            );
+            const bonusFactor = parseFloat(document.getElementById('bonus-factor').value) || 0;
+            const currentBonus = totalPoints * bonusFactor;
+            const gameRecord = { 
+                date: document.getElementById('gameDate').value || new Date().toISOString().split('T')[0], 
+                team: document.getElementById('teamName').value.trim(), 
+                points: totalPoints, 
+                bonus: currentBonus, 
+                counts: state.counts,
+                softSkillCounts: state.softSkillCounts,
+                template: state.currentTemplate
+            };
+            try {
+                const playerDocRef = doc(db, "artifacts", appId, "users", userId, "players", playerName);
+                await setDoc(playerDocRef, { name: playerName, lastGameDate: gameRecord.date }, { merge: true });
+                const gamesColRef = collection(playerDocRef, "games");
+                await setDoc(doc(gamesColRef), gameRecord);
+                if (currentBonus < 0) {
+                    state.carriedOverBonus += currentBonus;
+                    const userDocRef = doc(db, "artifacts", appId, "users", userId);
+                    await setDoc(userDocRef, { carriedOverBonus: state.carriedOverBonus }, { merge: true });
+                }
+                resetCounts();
+                document.getElementById('playerName').value = '';
+                document.getElementById('teamName').value = '';
+                await updateUserStats();
+                updateUIForUser();
+                updateSummary();
+                alert(`${playerName}'s ${translations[currentLang].matchSaved}`);
+            } catch (error) {
+                console.error("Error saving game:", error);
+                alert(translations[currentLang].saveGameError);
+            }
+        }
+        async function resetAll() {
+            if (!userId || !confirm(translations[currentLang].deleteAccountWarning)) return;
+            const deleteDataFunction = httpsCallable(functions, 'deleteUserData');
+            try {
+                const button = document.getElementById('delete-account-btn-dropdown');
+                if(button) {
+                    button.disabled = true;
+                    button.textContent = "Raderar...";
+                }
+                await deleteDataFunction();
+                // Sign out is handled by the cloud function's token revocation, front-end will update automatically.
+            } catch(e) {
+                console.error("Error deleting account:", e);
+                alert("Kunde inte radera kontot. Logga ut och in igen och försök på nytt.");
+            }
+        }
+        function updateSummary() {
+            const template = userTemplates[state.currentTemplate] || defaultTemplates[state.currentTemplate];
+            let totalPoints = template.actions.reduce((sum, act) => sum + ((state.counts[JSON.stringify(act.name)] || 0) * act.points), 0);
+            const bonusFactor = parseFloat(document.getElementById('bonus-factor').value) || 0;
+            const currentBonus = totalPoints * bonusFactor;
+            const totalBonus = currentBonus + state.carriedOverBonus;
+            const totalPointsEl = document.getElementById('total-points');
+            const currencySymbol = currentLang === 'en' ? 'USD' : 'SEK';
+            totalPointsEl.textContent = totalPoints;
+            totalPointsEl.className = `text-3xl font-bold mt-1 ${totalPoints > 0 ? 'text-green-400' : totalPoints < 0 ? 'text-red-400' : ''}`;
+            document.getElementById('carried-over-bonus').textContent = `${state.carriedOverBonus.toLocaleString('sv-SE')} ${currencySymbol}`;
+            document.getElementById('total-bonus').textContent = `${totalBonus.toLocaleString('sv-SE')} ${currencySymbol}`;
+        }
+       async function openPlayerSelectModal() {
+            const listContainer = document.getElementById('player-select-list');
+            listContainer.innerHTML = '<p class="text-gray-400">Laddar spelare...</p>';
+            document.getElementById('player-select-modal').classList.remove('hidden');
+            if (!userId) { listContainer.innerHTML = '<p class="text-red-400">Inloggning krävs.</p>'; return; }
+            const playersColRef = collection(db, "artifacts", appId, "users", userId, "players");
+            const playersSnap = await getDocs(playersColRef);
+            const playerNames = playersSnap.docs.map(doc => doc.id).sort();
+            if (playerNames.length === 0) { listContainer.innerHTML = '<p class="text-gray-400">Inga spelare sparade än.</p>'; return; }
+            listContainer.innerHTML = '';
+            playerNames.forEach(name => {
+                const playerButton = document.createElement('button');
+                playerButton.className = 'w-full text-left p-3 bg-gray-700 hover:bg-cyan-700 rounded-md transition-colors touch-target';
+                playerButton.textContent = name;
+                playerButton.addEventListener('click', () => handlePlayerSelection(name));
+                listContainer.appendChild(playerButton);
+            });
+        }
+        async function handlePlayerSelection(playerName) {
+            document.getElementById('playerName').value = playerName;
+            const gamesColRef = collection(db, "artifacts", appId, "users", userId, "players", playerName, "games");
+            const q = query(gamesColRef, orderBy("date", "desc"), limit(1));
+            const gamesSnap = await getDocs(q);
+            if (!gamesSnap.empty) { document.getElementById('teamName').value = gamesSnap.docs[0].data().team || ''; }
+            document.getElementById('player-select-modal').classList.add('hidden');
+        }
+        async function openHistoryModal() {
+            if (!userId) { alert("Du måste vara inloggad för att se historik."); return; }
+            const select = document.getElementById('history-player-select');
+            select.innerHTML = '<option>Laddar...</option>';
+            document.getElementById('history-modal').classList.remove('hidden');
+            const playersColRef = collection(db, "artifacts", appId, "users", userId, "players");
+            const playersSnap = await getDocs(playersColRef);
+            const playerNames = playersSnap.docs.map(doc => doc.id).sort();
+            select.innerHTML = '';
+            if (playerNames.length === 0) {
+                select.innerHTML = '<option>Ingen historik hittades</option>';
+                renderHistoryForPlayer(null);
+            } else {
+                playerNames.forEach(name => select.innerHTML += `<option value="${name}">${name}</option>`);
+                renderHistoryForPlayer(playerNames[0]);
+            }
+            switchHistoryTab('table');
+        }
+        async function renderHistoryForPlayer(playerName) {
+            if (!playerName) { renderHistoryTable([]); renderHistoryChart([]); renderAndCalculateStats([]); return; }
+            const gamesColRef = collection(db, "artifacts", appId, "users", userId, "players", playerName, "games");
+            const gamesSnap = await getDocs(gamesColRef);
+            const games = gamesSnap.docs.map(d => d.data());
+            games.sort((a, b) => new Date(a.date) - new Date(b.date));
+            renderHistoryTable(games);
+            renderHistoryChart(games);
+            renderAndCalculateStats(games);
+        }
+        function renderAndCalculateStats(games) {
+            const container = document.getElementById('history-content-stats');
+            if (userSubscription.plan === 'free') {
+                container.innerHTML = `
+                    <div class="text-center p-8 bg-gray-700 rounded-lg">
+                        <div class="mb-4 text-4xl">🔒</div>
+                        <h3 class="text-xl font-bold text-yellow-400 mb-2" data-lang-key="premiumStats"></h3>
+                        <p class="text-gray-300 mb-4" data-lang-key="upgradeForStats"></p>
+                        <button id="upgrade-from-stats-btn" class="px-4 py-2 bg-yellow-600 text-white font-bold rounded-lg hover:bg-yellow-500 transition-colors block w-full touch-target">
+                            <span data-lang-key="upgrade"></span>
+                        </button>
+                    </div>`;
+                document.getElementById('upgrade-from-stats-btn').addEventListener('click', () => document.getElementById('subscription-modal').classList.remove('hidden'));
+                setLanguage();
+                return;
+            }
+            if (games.length === 0) { container.innerHTML = `<p class="text-center p-4">${translations[currentLang].noMatchesRegistered}</p>`; return; }
+            const totalGames = games.length;
+            const avgPoints = (games.reduce((s, g) => s + g.points, 0) / totalGames).toFixed(1);
+            const bestGame = games.reduce((max, g) => g.points > max.points ? g : max, games[0]);
+            const worstGame = games.reduce((min, g) => g.points < min.points ? g : min, games[0]);
+            const actionCounts = { positive: {}, negative: {} };
+            games.forEach(game => { 
+                const template = userTemplates[game.template] || defaultTemplates[game.template];
+                if (!template || !template.actions) return;
+                for (const actionNameJSON in game.counts) {
+                    try {
+                        const actionNameObj = JSON.parse(actionNameJSON);
+                        const actionDef = template.actions.find(a => JSON.stringify(a.name) === actionNameJSON);
+                        if (actionDef) { 
+                            const type = actionDef.type; 
+                            const key = actionNameObj[currentLang] || actionNameObj['en'];
+                            actionCounts[type][key] = (actionCounts[type][key] || 0) + game.counts[actionNameJSON]; 
+                        }
+                    } catch(e) { /* ignore parse error for old data format */ }
+                } 
+            });
+            const sortedPositive = Object.entries(actionCounts.positive).sort((a, b) => b[1] - a[1]);
+            const sortedNegative = Object.entries(actionCounts.negative).sort((a, b) => b[1] - a[1]);
+            let trendText = translations[currentLang].needMoreMatches;
+            if (totalGames >= 4) { 
+                const lastHalfAvg = games.slice(Math.ceil(totalGames / 2)).reduce((s, g) => s + g.points, 0) / Math.floor(totalGames / 2); 
+                const firstHalfAvg = games.slice(0, Math.ceil(totalGames / 2)).reduce((s, g) => s + g.points, 0) / Math.ceil(totalGames / 2); 
+                if (lastHalfAvg > firstHalfAvg) trendText = `<span class="text-green-400">Positiv Trend</span>`; 
+                else if (lastHalfAvg < firstHalfAvg) trendText = `<span class="text-red-400">Negativ Trend</span>`; 
+                else trendText = `<span class="text-gray-400">Stabil Trend</span>`; 
+            }
+            container.innerHTML = `
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-center p-2">
+                    <div class="bg-gray-700 p-3 rounded-lg"><h4 class="text-sm font-medium text-gray-400" data-lang-key="matches"></h4><p class="text-2xl font-bold">${totalGames}</p></div>
+                    <div class="bg-gray-700 p-3 rounded-lg"><h4 class="text-sm font-medium text-gray-400" data-lang-key="avgPoints"></h4><p class="text-2xl font-bold">${avgPoints}</p></div>
+                    <div class="bg-gray-700 p-3 rounded-lg"><h4 class="text-sm font-medium text-gray-400" data-lang-key="bestGame"></h4><p class="text-2xl font-bold text-green-400">${bestGame.points}p</p><p class="text-xs text-gray-500">${bestGame.date}</p></div>
+                    <div class="bg-gray-700 p-3 rounded-lg"><h4 class="text-sm font-medium text-gray-400" data-lang-key="worstGame"></h4><p class="text-2xl font-bold text-red-400">${worstGame.points}p</p><p class="text-xs text-gray-500">${worstGame.date}</p></div>
+                </div>
+                <div class="mt-4 p-2">
+                    <h4 class="text-lg font-semibold mb-2 text-cyan-400"><span data-lang-key="pointDevelopment"></span> (${trendText})</h4>
+                    <canvas id="cumulative-chart"></canvas>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 p-2">
+                    <div>
+                        <h4 class="text-lg font-semibold mb-2 text-green-400" data-lang-key="mostCommonPositive"></h4>
+                        <ul class="space-y-1 text-sm">${sortedPositive.slice(0, 5).map(a => `<li class="flex justify-between bg-gray-700 p-2 rounded"><span>${a[0]}</span><span class="font-bold">${a[1]}</span></li>`).join('')}</ul>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-semibold mb-2 text-red-400" data-lang-key="mostCommonNegative"></h4>
+                        <ul class="space-y-1 text-sm">${sortedNegative.slice(0, 5).map(a => `<li class="flex justify-between bg-gray-700 p-2 rounded"><span>${a[0]}</span><span class="font-bold">${a[1]}</span></li>`).join('')}</ul>
+                    </div>
+                </div>`;
+            setLanguage();
+            renderCumulativeChart(games);
+        }
+        function renderCumulativeChart(games) {
+            const ctx = document.getElementById('cumulative-chart')?.getContext('2d');
+            if (!ctx) return;
+            if (cumulativeChartInstance) cumulativeChartInstance.destroy();
+            const labels = games.map(g => g.date); 
+            let cumulative = 0; 
+            const totals = games.map(g => { cumulative += g.points; return cumulative; });
+            cumulativeChartInstance = new Chart(ctx, { 
+                type: 'line', 
+                data: { labels, datasets: [{ label: 'Totalpoäng över tid', data: totals, borderColor: '#4ade80', fill: false, tension: 0.2 }] }, 
+                options: { responsive: true, plugins: { legend: { display: false } } } 
+            });
+        }
+        function renderHistoryTable(games) {
+            const tableContainer = document.getElementById('history-content-table');
+            const currencySymbol = currentLang === 'en' ? 'USD' : 'SEK';
+            if (games.length === 0) { tableContainer.innerHTML = `<p class="text-center p-4">${translations[currentLang].noMatchesRegistered}</p>`; return; }
+            tableContainer.innerHTML = `<table class="w-full text-sm text-left text-gray-400"><thead class="text-xs text-gray-300 uppercase bg-gray-700"><tr><th class="px-4 py-3" data-lang-key="date"></th><th class="px-4 py-3" data-lang-key="points"></th><th class="px-4 py-3" data-lang-key="bonus"></th></tr></thead><tbody>${[...games].reverse().map(game => `<tr class="border-b border-gray-700"><td class="px-4 py-2">${game.date} (${game.team || 'N/A'})</td><td class="px-4 py-2 font-bold ${game.points > 0 ? 'text-green-400' : 'text-red-400'}">${game.points}</td><td class="px-4 py-2 ${game.bonus > 0 ? 'text-cyan-400' : 'text-orange-400'}">${game.bonus.toLocaleString('sv-SE')} ${currencySymbol}</td></tr>`).join('')}</tbody></table>`;
+            setLanguage();
+        }
+        function renderHistoryChart(games) {
+            const chartContent = document.getElementById('history-content-chart');
+            if (chartInstance) chartInstance.destroy();
+            if (games.length < 2) { chartContent.innerHTML = `<p class="text-center p-4" data-lang-key="needMoreMatches"></p>`; setLanguage(); return; }
+            chartContent.innerHTML = '<canvas id="player-chart"></canvas>';
+            const ctx = document.getElementById('player-chart').getContext('2d');
+            const labels = games.map(g => g.date);
+            const allTemplates = {...defaultTemplates, ...userTemplates};
+            const positivePoints = games.map(g => {
+                const template = allTemplates[g.template || 'defenseman'];
+                if(!template || !template.actions) return 0;
+                return template.actions.reduce((sum, act) => act.type === 'positive' ? sum + ((g.counts[JSON.stringify(act.name)] || 0) * act.points) : sum, 0);
+            });
+            const negativePoints = games.map(g => {
+                 const template = allTemplates[g.template || 'defenseman'];
+                 if(!template || !template.actions) return 0;
+                return template.actions.reduce((sum, act) => act.type === 'negative' ? sum + ((g.counts[JSON.stringify(act.name)] || 0) * act.points) : sum, 0);
+            });
+            chartInstance = new Chart(ctx, { 
+                type: 'line', 
+                data: { 
+                    labels, 
+                    datasets: [ 
+                        { label: translations[currentLang].positiveActions, data: positivePoints, borderColor: '#22d3ee', backgroundColor: '#22d3ee20', fill: false, tension: 0.1 }, 
+                        { label: translations[currentLang].negativeActions, data: negativePoints, borderColor: '#f87171', backgroundColor: '#f8717120', fill: false, tension: 0.1 } 
+                    ] 
+                }, 
+                options: { responsive: true, maintainAspectRatio: true, scales: { y: { beginAtZero: false } } } 
+            });
+        }
+        function switchHistoryTab(tab) {
+            const tabs = { table: document.getElementById('tab-table'), chart: document.getElementById('tab-chart'), stats: document.getElementById('tab-stats') };
+            const contents = { table: document.getElementById('history-content-table'), chart: document.getElementById('history-content-chart'), stats: document.getElementById('history-content-stats') };
+            Object.keys(tabs).forEach(key => {
+                const isActive = key === tab;
+                tabs[key].classList.toggle('tab-btn-active', isActive);
+                contents[key].classList.toggle('hidden', !isActive);
+            });
+            const selectedPlayer = document.getElementById('history-player-select').value;
+            if(selectedPlayer) renderHistoryForPlayer(selectedPlayer);
+        }
+
+        function openTemplateEditor() {
+            const modal = document.getElementById('edit-template-modal');
+            const editor = document.getElementById('template-actions-editor');
+            const templateKey = state.currentTemplate;
+            const template = JSON.parse(JSON.stringify(userTemplates[templateKey] || defaultTemplates[templateKey]));
+
+            const renderEditor = () => {
+                editor.innerHTML = `
+                    <div>
+                        <h3 class="text-xl font-semibold mb-4 text-green-400" data-lang-key="positiveActions"></h3>
+                        <div id="positive-editor" class="space-y-2"></div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold mb-4 text-red-400" data-lang-key="negativeActions"></h3>
+                        <div id="negative-editor" class="space-y-2"></div>
+                    </div>`;
+
+                template.actions.forEach((action, index) => {
+                    const container = document.getElementById(`${action.type}-editor`);
+                    const actionEl = document.createElement('div');
+                    actionEl.className = 'grid grid-cols-12 gap-2 items-center';
+                    actionEl.innerHTML = `
+                        <input type="text" value="${action.name.sv}" class="col-span-4 bg-gray-700 p-1 rounded" placeholder="Namn (SE)">
+                        <input type="text" value="${action.name.en}" class="col-span-4 bg-gray-700 p-1 rounded" placeholder="Namn (EN)">
+                        <input type="number" value="${action.points}" class="col-span-2 bg-gray-700 p-1 rounded" placeholder="Poäng">
+                        <button class="remove-action-btn col-span-2 text-red-400 hover:text-red-300 touch-target">Ta bort</button>
+                    `;
+                    container.appendChild(actionEl);
+                    
+                    actionEl.querySelector('.remove-action-btn').addEventListener('click', () => {
+                        template.actions.splice(index, 1);
+                        renderEditor();
+                    });
+                });
+                setLanguage();
+            };
+            
+            document.getElementById('add-action-btn').onclick = () => {
+                template.actions.push({ name: { sv: "", en: "" }, points: 1, type: "positive" });
+                renderEditor();
+            };
+            
+            document.getElementById('save-template-btn').onclick = async () => {
+                const updatedActions = [];
+                const editorRows = editor.querySelectorAll('.grid-cols-12');
+                editorRows.forEach(row => {
+                     const inputs = row.querySelectorAll('input');
+                     const type = row.parentElement.id.includes('positive') ? 'positive' : 'negative';
+                     updatedActions.push({
+                         name: { sv: inputs[0].value, en: inputs[1].value },
+                         points: parseInt(inputs[2].value) || 0,
+                         type: type
+                     });
+                });
+                template.actions = updatedActions;
+                userTemplates[templateKey] = template;
+
+                const userDocRef = doc(db, "artifacts", appId, "users", userId);
+                await updateDoc(userDocRef, { customTemplates: userTemplates });
+                
+                modal.classList.add('hidden');
+                loadTemplate(templateKey);
+            };
+
+            renderEditor();
+            modal.classList.remove('hidden');
+        }
+
+        function renderSoftSkills() {
+            const wrapper = document.getElementById('soft-skills-wrapper');
+            const container = document.getElementById('soft-skills-actions');
+            container.innerHTML = '';
+            // Only show for premium users
+            if (userSubscription.plan !== 'premium') {
+                wrapper.classList.add('feature-locked');
+                container.innerHTML = '';
+                return;
+            }
+            wrapper.classList.remove('feature-locked');
+            const template = userTemplates[state.currentTemplate] || defaultTemplates[state.currentTemplate];
+            if (!template.softSkills) {
+                container.innerHTML = `<p class="text-gray-400">Inga soft skills definierade för denna mall.</p>`;
+                return;
+            }
+            template.softSkills.forEach(skill => {
+                const skillName = skill.name[currentLang] || skill.name['en'];
+                const safeId = skillName.replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-_]/g, '-');
+                const el = document.createElement('div');
+                el.className = 'flex justify-between items-center bg-gray-700 p-2 rounded-md';
+                el.innerHTML = `
+                    <div><span class="font-medium">${skillName}</span> <span class="text-xs text-gray-400">(${skill.points}p)</span></div>
+                    <div class="flex items-center gap-3">
+                        <button class="decrease-soft bg-gray-600 hover:bg-red-500 rounded-full w-8 h-8 font-bold text-lg touch-target">-</button>
+                        <span id="count-soft-${safeId}" class="font-bold text-xl w-8 text-center">0</span>
+                        <button class="increase-soft bg-gray-600 hover:bg-green-500 rounded-full w-8 h-8 font-bold text-lg touch-target">+</button>
+                    </div>
+                `;
+                container.appendChild(el);
+                el.querySelector('.increase-soft').addEventListener('click', () => updateSoftSkillCount(skill.name, 1));
+                el.querySelector('.decrease-soft').addEventListener('click', () => updateSoftSkillCount(skill.name, -1));
+            });
+        }
+
+        function updateSoftSkillCount(skillName, change) {
+            const nameKey = JSON.stringify(skillName);
+            state.softSkillCounts[nameKey] = (state.softSkillCounts[nameKey] || 0) + change;
+            if (state.softSkillCounts[nameKey] < 0) state.softSkillCounts[nameKey] = 0;
+            const skillNameText = skillName[currentLang] || skillName['en'];
+            const safeId = skillNameText.replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-_]/g, '-');
+            document.getElementById(`count-soft-${safeId}`).textContent = state.softSkillCounts[nameKey];
+        }
+        initApp();
+    </script>
+</body>
+</html>

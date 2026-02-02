@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Användarvillkor - Ice IQ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="canonical" href="https://iceiq.app/terms.html">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .policy-container h2 { margin-top: 1.5rem; margin-bottom: 0.5rem; font-size: 1.5rem; font-weight: 600; border-bottom: 1px solid #4a5568; padding-bottom: 0.25rem; }
+        .policy-container p, .policy-container ul { margin-bottom: 1rem; color: #cbd5e0; }
+        .policy-container li { margin-left: 1.5rem; list-style-type: disc; }
+        .lang-toggle { margin-bottom: 2rem; text-align: center; }
+        .lang-toggle button { background: #4a5568; padding: 0.5rem 1rem; border-radius: 0.375rem; margin: 0 0.5rem; }
+        .lang-toggle .active { background: #22d3ee; color: #1a202c; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="bg-gray-900 text-white p-4 sm:p-6 md:p-8">
+    <div class="max-w-4xl mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl sm:text-4xl font-bold text-cyan-400">Användarvillkor för Ice IQ</h1>
+            <p class="text-gray-400 mt-2">Senast uppdaterad: 2025-09-30</p>
+        </header>
+
+        <div class="lang-toggle">
+            <button id="btn-sv" class="active">Svenska</button>
+            <button id="btn-en">English</button>
+        </div>
+
+        <div id="sv-content" class="policy-container">
+            <h2>1. Godkännande av villkor</h2>
+            <p>Genom att använda Ice IQ ("Tjänsten") godkänner du dessa användarvillkor. Om du inte accepterar villkoren, använd inte Tjänsten.</p>
+
+            <h2>2. Beskrivning av Tjänsten</h2>
+            <p>Ice IQ är en applikation för hockeyscouting. Tjänsten erbjuds i två nivåer:</p>
+            <ul>
+                <li><strong>Gratisversion:</strong> Begränsad funktionalitet, inklusive möjligheten att spara data för en spelare.</li>
+                <li><strong>Premium-prenumeration:</strong> Full funktionalitet, inklusive obegränsat antal spelare, molnsynkronisering, avancerad statistik och anpassningsbara mallar.</li>
+            </ul>
+
+            <h2>3. Prenumeration och Betalning</h2>
+            <p>Premium-prenumerationer hanteras och faktureras via Stripe. Prenumerationer förnyas automatiskt (månadsvis eller årsvis) om de inte avslutas. Du kan hantera eller avsluta din prenumeration när som helst via kundportalen som nås från ditt konto i appen. Ingen återbetalning ges för delvis använda prenumerationsperioder.</p>
+
+            <h2>4. Användarens ansvar</h2>
+            <p>Du är ansvarig för att hålla dina inloggningsuppgifter säkra och för all aktivitet som sker på ditt konto. Du samtycker till att inte använda Tjänsten för olagliga ändamål.</p>
+
+            <h2>5. Uppsägning</h2>
+            <p>Du kan avsluta ditt konto när som helst via appen. Vi förbehåller oss rätten att stänga av eller avsluta ditt konto om du bryter mot dessa villkor.</p>
+
+            <h2>6. Ansvarsfriskrivning</h2>
+            <p>Tjänsten tillhandahålls i befintligt skick utan några garantier. Vi garanterar inte att Tjänsten kommer att vara fri från avbrott eller fel.</p>
+            
+            <h2>7. Kontakt</h2>
+            <p>Om du har frågor om dessa användarvillkor, vänligen kontakta oss på <a href="mailto:support@iceiq.app" class="text-cyan-400 hover:underline">support@iceiq.app</a>.</p>
+        </div>
+
+        <div id="en-content" class="policy-container hidden">
+             <h2>1. Acceptance of Terms</h2>
+            <p>By using Ice IQ (the "Service"), you agree to these Terms of Service. If you do not accept these terms, do not use the Service.</p>
+
+            <h2>2. Description of the Service</h2>
+            <p>Ice IQ is a hockey scouting application. The Service is offered in two tiers:</p>
+            <ul>
+                <li><strong>Free Version:</strong> Limited functionality, including the ability to save data for one player.</li>
+                <li><strong>Premium Subscription:</strong> Full functionality, including unlimited players, cloud sync, advanced statistics, and customizable templates.</li>
+            </ul>
+
+            <h2>3. Subscription and Payment</h2>
+            <p>Premium subscriptions are managed and billed through Stripe. Subscriptions are renewed automatically (monthly or yearly) unless canceled. You can manage or cancel your subscription at any time via the customer portal, accessible from your account in the app. No refunds are provided for partially used subscription periods.</p>
+
+            <h2>4. User Responsibilities</h2>
+            <p>You are responsible for keeping your login credentials secure and for all activity that occurs on your account. You agree not to use the Service for any illegal purposes.</p>
+
+            <h2>5. Termination</h2>
+            <p>You can terminate your account at any time through the app. We reserve the right to suspend or terminate your account if you violate these terms.</p>
+
+            <h2>6. Disclaimer of Warranty</h2>
+            <p>The Service is provided "as is" without any warranties. We do not guarantee that the Service will be uninterrupted or error-free.</p>
+            
+            <h2>7. Contact</h2>
+            <p>If you have questions about these Terms of Service, please contact us at <a href="mailto:support@iceiq.app" class="text-cyan-400 hover:underline">support@iceiq.app</a>.</p>
+        </div>
+    </div>
+    <script>
+        const btnSv = document.getElementById('btn-sv');
+        const btnEn = document.getElementById('btn-en');
+        const contentSv = document.getElementById('sv-content');
+        const contentEn = document.getElementById('en-content');
+        
+        btnSv.addEventListener('click', () => {
+            contentSv.classList.remove('hidden');
+            contentEn.classList.add('hidden');
+            btnSv.classList.add('active');
+            btnEn.classList.remove('active');
+        });
+
+        btnEn.addEventListener('click', () => {
+            contentEn.classList.remove('hidden');
+            contentSv.classList.add('hidden');
+            btnEn.classList.add('active');
+            btnSv.classList.remove('active');
+        });
+    </script>
+</body>
+</html>

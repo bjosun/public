@@ -1,0 +1,36 @@
+--- index.html.orig
++++ index.html
+@@ -140,14 +140,41 @@
+         </div>
+ 
+-        <div id="user-header" class="flex items-center space-x-4 hidden">
+-          <div id="user-avatar" class="w-10 h-10 bg-gradient-to-br from-cyan-400 to-cyan-600 rounded-full flex items-center justify-center text-lg font-bold text-gray-900"></div>
+-          <span id="user-plan-badge"></span>
+-          <button id="manage-subscription-btn" class="px-3 py-1 bg-yellow-500 text-white rounded hidden" data-lang-key="upgradePremium">Uppgradera till Premium</button>
+-          <button id="logout-btn" class="px-3 py-1 bg-gray-700 text-white rounded" data-lang-key="logout">Logga ut</button>
+-        </div>
++        <div id="user-header" class="relative inline-block text-left hidden">
++          <button id="user-menu-btn" class="flex items-center space-x-2 focus:outline-none">
++            <div class="w-10 h-10 bg-gradient-to-br from-cyan-400 to-cyan-600 rounded-full flex items-center justify-center text-lg font-bold text-gray-900">
++              <span id="user-avatar"></span>
++            </div>
++            <div class="hidden sm:block text-left">
++              <p id="user-display-name" class="font-semibold text-white"></p>
++              <span id="user-plan-badge"></span>
++            </div>
++            <svg class="w-4 h-4 ml-1 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
++              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
++            </svg>
++          </button>
++
++          <!-- Dropdown -->
++          <div id="user-menu" class="origin-top-right absolute right-0 mt-2 w-56 rounded-md shadow-lg bg-gray-800 ring-1 ring-black ring-opacity-5 hidden z-50">
++            <div class="py-1">
++              <p class="px-4 py-2 text-xs text-gray-400" id="current-plan-label">Plan: Gratis</p>
++              <button id="menu-manage-subscription" class="block w-full text-left px-4 py-2 text-sm text-gray-200 hover:bg-gray-700">Hantera prenumeration</button>
++              <button id="menu-upgrade" class="block w-full text-left px-4 py-2 text-sm text-yellow-400 hover:bg-gray-700 hidden">Uppgradera till Premium</button>
++              <button id="menu-delete-account" class="block w-full text-left px-4 py-2 text-sm text-red-400 hover:bg-gray-700">Radera konto</button>
++              <button id="menu-logout" class="block w-full text-left px-4 py-2 text-sm text-gray-200 hover:bg-gray-700">Logga ut</button>
++            </div>
++          </div>
++        </div>

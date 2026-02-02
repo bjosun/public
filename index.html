@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="sv" translate="no" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title data-lang-key="metaTitle">Ice IQ - Hockeyappen för föräldrar och tränare | Följ prestation & belöna insats</title>
+  <meta name="description" data-lang-key="metaDescription" content="hockeyapp, hockey statistik, ungdomshockey, hockeyträning, belöningssystem hockey, hockey coaching app">
+  <meta name="keywords" content="hockey scouting, hockey app, ice hockey, hockey analytics, youth hockey, coaching tools, player stats">
+ .<link rel="canonical" href="https://iceiq.app/index.html">
+  <link rel="alternate" hreflang="sv" href="https://iceiq.app/" />
+  <link rel="alternate" hreflang="en" href="https://iceiq.app/en/" />
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="sv_SE">
+
+  <meta property="og:title" content="Ice IQ - The App for Hockey Parents & Supporters">
+  <meta property="og:description" content="Follow, encourage, and reward young hockey players. Ice IQ lets you score actions and turn them into rewards, making every game more engaging.">
+  <meta property="og:image" content="https://iceiq.app/assets/images/iceiq-logo.png">
+  <meta property="og:url" content="https://iceiq.app">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ice IQ">
+
+  <!-- Open Graph -->
+  <meta property="og:title" content="Ice IQ – The Hockey App That Boosts Motivation">
+  <meta property="og:description" content="Ice IQ makes hockey fun again. Track, analyze, and reward players from the bench. Perfect for parents, coaches, and teams who want to build motivation.">
+  <meta property="og:image" content="https://iceiq.app/assets/images/iceiq-logo.png">
+  <meta property="og:url" content="https://iceiq.app/en/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:site_name" content="Ice IQ">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ice IQ – The Hockey App That Boosts Motivation">
+  <meta name="twitter:description" content="Track, analyze, and reward players. Perfect for coaches, parents, and teams.">
+  <meta name="twitter:image" content="https://iceiq.app/assets/images/iceiq-logo.png">
+  <meta name="twitter:url" content="https://iceiq.app/en/">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .hero-bg {
+      background-image: linear-gradient(rgba(17, 24, 39, 0.9), rgba(17, 24, 39, 1)), url('https://images.unsplash.com/photo-1542773417-0238a16cf528?q=80&w=2070&auto=format&fit=crop');
+      background-size: cover;
+      background-position: center;
+    }
+    .feature-card, .pricing-card {
+      transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+    }
+    .feature-card:hover, .pricing-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    }
+    .lang-btn {
+      cursor: pointer;
+      opacity: 0.6;
+      transition: opacity 0.2s;
+    }
+    .lang-btn.active {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+    .lang-btn:hover {
+      opacity: 1;
+    }
+  </style>
+  <script type="application/ld+json">
+    {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Ice IQ",
+    "url": "https://iceiq.app",
+    "applicationCategory": "SportsApplication",
+    "operatingSystem": "Web",
+    "description": "App för hockeyföräldrar och tränare för att följa, analysera och belöna prestationer.",
+    "image": "https://iceiq.app/assets/images/iceiq-logo.png",
+    "publisher": { "@type": "Organization", "name": "SquareVerse Group" }
+    }
+</script>
+
+</head>
+
+<body class="bg-gray-900 text-white">
+
+    <header class="p-4 fixed w-full bg-gray-900 bg-opacity-80 backdrop-blur-sm z-50">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-3">
+                <img src="assets/images/iceiq-logo.png" alt="Ice IQ Logo" class="h-10 w-10 rounded-md">
+                <span class="text-2xl font-bold text-white">Ice IQ</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="flex items-center space-x-3">
+                    <img id="lang-sv" src="https://hatscripts.github.io/circle-flags/flags/se.svg" alt="Svenska" class="lang-btn h-6 w-6 rounded-full">
+                    <img id="lang-en" src="https://hatscripts.github.io/circle-flags/flags/us.svg" alt="English (US)" class="lang-btn h-6 w-6 rounded-full">
+                </div>
+                <a href="app.html" class="bg-cyan-600 hover:bg-cyan-700 text-white font-bold py-2 px-6 rounded-lg transition duration-300" data-lang-key="login">Logga in</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero-bg min-h-screen flex items-center justify-center text-center p-4 pt-20">
+            <div class="max-w-3xl">
+                <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white leading-tight" data-lang-key="resultsHookTitle">
+                    Är ni redo att ta hockeyutvecklingen till nästa nivå och få tydlig insikt i vad som behövs för att öka scoren?
+                </h1>
+                <p class="mt-6 text-lg md:text-xl text-gray-300 max-w-2xl mx-auto" data-lang-key="frustrationHookSubtitle">
+                    Frustrerad över att ditt barn inte ser sin egen utveckling trots all träning? Eller trött på att de bara vill ha pengar utan koppling till prestation?
+                </p>
+                <p class="mt-6 text-lg md:text-xl text-gray-300 max-w-2xl mx-auto" data-lang-key="heroSubtitle">
+                    Ice IQ är den roliga appen för föräldrar, vänner och supportrar. Sätt poäng på spelarens aktioner, omvandla dem till belöningar som Swish, och ge en extra anledning att kämpa för varje puck.
+                </p>
+                <div class="mt-10">
+                    <a href="app.html" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-4 px-10 rounded-lg text-lg transition duration-300 shadow-lg shadow-cyan-500/20" data-lang-key="heroCta">
+                        Testa Gratis Nu
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="py-20 bg-gray-900">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold" data-lang-key="featuresTitle">Mer Än Bara en Matchrapport</h2>
+                    <p class="text-gray-400 mt-2" data-lang-key="featuresSubtitle">Verktyg som skapar engagemang, motivation och utveckling.</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="feature-card bg-gray-800 p-8 rounded-lg text-center">
+                        <div class="bg-cyan-500/10 inline-block p-4 rounded-full mb-4">
+                            <svg class="w-8 h-8 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2" data-lang-key="feature1Title">Fånga Varje Ögonblick</h3>
+                        <p class="text-gray-400" data-lang-key="feature1Desc">Registrera enkelt lyckade passningar, blockerade skott eller mål. Varje positiv aktion blir en mätbar framgång som ni kan fira tillsammans.</p>
+                    </div>
+                    <div class="feature-card bg-gray-800 p-8 rounded-lg text-center">
+                         <div class="bg-cyan-500/10 inline-block p-4 rounded-full mb-4">
+                            <svg class="w-8 h-8 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v.01"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18a6 6 0 100-12 6 6 0 000 12z"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2" data-lang-key="feature2Title">Från Poäng till Belöning</h3>
+                        <p class="text-gray-400" data-lang-key="feature2Desc">Koppla poängen till en bonusfaktor (t.ex. 10 kr/poäng) och se belöningen växa i realtid. Ett modernt sätt att hantera veckopeng eller bonusar.</p>
+                    </div>
+                    <div class="feature-card bg-gray-800 p-8 rounded-lg text-center">
+                         <div class="bg-cyan-500/10 inline-block p-4 rounded-full mb-4">
+                           <svg class="w-8 h-8 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-bold mb-2" data-lang-key="feature3Title">Se Utvecklingen</h3>
+                        <p class="text-gray-400" data-lang-key="feature3Desc">Med enkel statistik ser ni snabbt vad som går bra och vad som kan tränas på. En perfekt grund för positiva och konstruktiva samtal efter matchen.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="pricing" class="py-20">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-4xl font-bold" data-lang-key="pricingTitle">En plan som passar alla</h2>
+                    <p class="text-gray-400 mt-2" data-lang-key="pricingSubtitle">Börja gratis. Uppgradera för att låsa upp den fulla potentialen.</p>
+                </div>
+                <div class="flex flex-col md:flex-row justify-center items-center gap-8 max-w-4xl mx-auto">
+                    <div class="pricing-card w-full md:w-1/2 bg-gray-800 p-8 rounded-lg border border-gray-700">
+                        <h3 class="text-2xl font-bold mb-2" data-lang-key="freePlanTitle">Gratis</h3>
+                        <p class="text-gray-400 mb-6" data-lang-key="freePlanDesc">Perfekt för att följa en spelare och testa appen.</p>
+                        <p class="text-4xl font-bold mb-6"><span data-lang-key="freePrice">0 SEK</span><span class="text-lg font-medium text-gray-400" data-lang-key="premiumPerMonth">/månad</span></p>
+                        <ul class="space-y-3 text-gray-300 mb-8">
+                            <li class="flex items-center"><span class="mr-3 text-green-400">✓</span><span data-lang-key="freeFeature1">Grundläggande poängsystem</span></li>
+                            <li class="flex items-center"><span class="mr-3 text-green-400">✓</span><span data-lang-key="freeFeature2">Spara data för 1 spelare</span></li>
+                            <li class="flex items-center"><span class="mr-3 text-green-400">✓</span><span data-lang-key="freeFeature3">Enkel matchhistorik</span></li>
+                        </ul>
+                        <a href="app.html" class="block w-full text-center bg-gray-600 hover:bg-gray-500 text-white font-bold py-3 px-6 rounded-lg transition duration-300" data-lang-key="freeCta">Kom igång</a>
+                    </div>
+                    <div class="pricing-card w-full md:w-1/2 bg-gray-800 p-8 rounded-lg border-2 border-cyan-500 relative">
+                        <span class="absolute top-0 -translate-y-1/2 left-1/2 -translate-x-1/2 bg-cyan-500 text-gray-900 text-sm font-bold px-4 py-1 rounded-full" data-lang-key="premiumPlanRecommended">Rekommenderas</span>
+                        <h3 class="text-2xl font-bold mb-2" data-lang-key="premiumPlanTitle">Premium</h3>
+                        <p class="text-gray-400 mb-6" data-lang-key="premiumPlanDesc">För den engagerade familjen och hela supporterklubben.</p>
+                        <p class="text-4xl font-bold text-cyan-400 mb-2"><span data-lang-key="premiumPrice">29 SEK</span><span class="text-lg font-medium text-gray-400" data-lang-key="premiumPerMonth">/månad</span></p>
+                        <p class="text-sm text-gray-400 mb-6" data-lang-key="premiumYearly">eller 299 kr per år (spara över 2 månader)</p>
+                        <ul class="space-y-3 text-gray-300 mb-8">
+                            <li class="flex items-center"><span class="mr-3 text-cyan-400">✓</span><strong data-lang-key="premiumFeaturePlus">Allt i Gratis, plus:</strong></li>
+                            <li class="flex items-center"><span class="mr-3 text-cyan-400">✓</span><span data-lang-key="premiumFeature1">Obegränsade spelare</span></li>
+                            <li class="flex items-center"><span class="mr-3 text-cyan-400">✓</span><span data-lang-key="premiumFeature2">Molnsynkronisering & Backup</span></li>
+                            <li class="flex items-center"><span class="mr-3 text-cyan-400">✓</span><span data-lang-key="premiumFeature3">Avancerad statistik & grafer</span></li>
+                            <li class="flex items-center"><span class="mr-3 text-cyan-400">✓</span><span data-lang-key="premiumFeature4">Anpassningsbara mallar</span></li>
+                        </ul>
+                         <a href="app.html" class="block w-full text-center bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-3 px-6 rounded-lg transition duration-300" data-lang-key="premiumCta">Välj Premium</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="py-20 bg-gray-800">
+            <div class="container mx-auto px-4 text-center">
+                <h2 class="text-3xl md:text-4xl font-bold" data-lang-key="finalCtaTitle">Redo att Heja på ett Nytt Sätt?</h2>
+                <p class="text-gray-400 mt-4 max-w-xl mx-auto" data-lang-key="finalCtaSubtitle">Skapa ett konto på några sekunder och gör nästa match ännu mer spännande.</p>
+                <div class="mt-8">
+                    <a href="app.html" class="bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-4 px-10 rounded-lg text-lg transition duration-300 shadow-lg shadow-cyan-500/20" data-lang-key="finalCtaButton">
+                        Skapa ditt konto
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-gray-900 py-8">
+        <div class="container mx-auto px-4 text-center text-gray-400">
+            <div class="flex justify-center space-x-6 mb-4">
+                <a href="terms.html" class="hover:text-cyan-400" data-lang-key="terms">Användarvillkor</a>
+                <a href="privacy.html" class="hover:text-cyan-400" data-lang-key="privacy">Integritetspolicy</a>
+                <a href="mailto:support@iceiq.app" class="hover:text-cyan-400" data-lang-key="contact">Kontakt</a>
+            </div>
+            <p data-lang-key="copyright">&copy; 2025 Ice IQ by SquareVerse Group. Alla rättigheter förbehållna.</p>
+        </div>
+    </footer>
+    
+    <script>
+        const translations = {
+            sv: {
+                metaTitle: "Ice IQ - Appen för Hockeyföräldrar & Supportrar",
+                metaDescription: "Följ, uppmuntra och belöna unga hockeyspelare. Ice IQ låter dig sätta poäng på aktioner och omvandla dem till belöningar, vilket gör varje match mer engagerande.",
+                login: "Logga in / Skapa Konto",
+                resultsHookTitle: "Är ni redo att ta hockeyutvecklingen till nästa nivå och få tydlig insikt i vad som behövs för att öka scoren?",
+                frustrationHookSubtitle: "Frustrerad över att ditt barn inte ser sin egen utveckling trots all träning? Eller trött på att de bara vill ha pengar utan koppling till prestation?",
+                heroSubtitle: "Ice IQ är den roliga appen för föräldrar, vänner och supportrar. Sätt poäng på spelarens aktioner, omvandla dem till belöningar som Swish, och ge en extra anledning att kämpa för varje puck.",
+                heroCta: "Testa Gratis Nu",
+                featuresTitle: "Mer Än Bara en Matchrapport",
+                featuresSubtitle: "Verktyg som skapar engagemang, motivation och utveckling.",
+                feature1Title: "Fånga Varje Ögonblick",
+                feature1Desc: "Registrera enkelt lyckade passningar, blockerade skott eller mål. Varje positiv aktion blir en mätbar framgång som ni kan fira tillsammans.",
+                feature2Title: "Från Poäng till Belöning",
+                feature2Desc: "Koppla poängen till en bonus (t.ex. 10 kr/poäng) och se belöningen växa. Ett modernt och roligt sätt att ge veckopeng eller bonus för hårt jobb.",
+                feature3Title: "Se Utvecklingen",
+                feature3Desc: "Med enkel statistik ser ni snabbt vad som går bra och vad som kan tränas på. En perfekt grund för positiva och konstruktiva samtal efter matchen.",
+                pricingTitle: "En plan som passar alla",
+                pricingSubtitle: "Börja gratis. Uppgradera för att låsa upp den fulla potentialen.",
+                freePlanTitle: "Gratis",
+                freePlanDesc: "Perfekt för att följa en spelare och testa appen.",
+                freePrice: "0 SEK",
+                freeFeature1: "Grundläggande poängsystem",
+                freeFeature2: "Spara data för 1 spelare",
+                freeFeature3: "Enkel matchhistorik",
+                freeCta: "Kom igång",
+                premiumPlanTitle: "Premium",
+                premiumPlanRecommended: "Rekommenderas",
+                premiumPlanDesc: "För den engagerade familjen och hela supporterklubben.",
+                premiumPrice: "29 SEK",
+                premiumPerMonth: "/månad",
+                premiumYearly: "eller 299 kr per år (spara över 2 månader)",
+                premiumFeaturePlus: "Allt i Gratis, plus:",
+                premiumFeature1: "Obegränsade spelare",
+                premiumFeature2: "Molnsynkronisering & Backup",
+                premiumFeature3: "Avancerad statistik & grafer",
+                premiumFeature4: "Anpassningsbara mallar",
+                premiumCta: "Välj Premium",
+                finalCtaTitle: "Redo att Heja på ett Nytt Sätt?",
+                finalCtaSubtitle: "Skapa ett konto på några sekunder och gör nästa match ännu mer spännande.",
+                finalCtaButton: "Skapa ditt konto",
+                terms: "Användarvillkor",
+                privacy: "Integritetspolicy",
+                contact: "Kontakt",
+                copyright: "© 2025 Ice IQ by SquareVerse Group. Alla rättigheter förbehållna."
+            },
+            en: {
+                metaTitle: "Ice IQ - The App for Hockey Parents & Supporters",
+                metaDescription: "Follow, encourage, and reward young hockey players. Ice IQ lets you score actions and turn them into rewards, making every game more engaging.",
+                login: "Log In / Sign Up",
+                resultsHookTitle: "Are you ready to take hockey development to the next level and gain clear insight into what's needed to boost their score?",
+                frustrationHookSubtitle: "Frustrated that your child isn't seeing their own development despite all the practice? Or tired of them only wanting money without a link to performance?",
+                heroSubtitle: "Ice IQ is the app for parents and supporters who want to get involved. Score your player's actions, turn them into a bonus, and add an extra reason to fight for every puck.",
+                heroCta: "Try for Free Now",
+                featuresTitle: "More Than Just a Game Report",
+                featuresSubtitle: "Tools that create engagement, motivation, and development.",
+                feature1Title: "Capture Every Moment",
+                feature1Desc: "Easily track successful passes, blocked shots, or goals. Every positive action becomes a measurable success that you can celebrate together.",
+                feature2Title: "From Points to Rewards",
+                feature2Desc: "Connect points to a bonus (e.g., $1/point) and watch the reward grow. A modern and fun way to give an allowance or a bonus for hard work.",
+                feature3Title: "Watch the Development",
+                feature3Desc: "With simple stats, you can quickly see what's going well and what needs practice. A perfect foundation for positive and constructive post-game talks.",
+                pricingTitle: "A Plan for Everyone",
+                pricingSubtitle: "Start for free. Upgrade to unlock the full potential.",
+                freePlanTitle: "Free",
+                freePlanDesc: "Perfect for tracking one player and trying out the app.",
+                freePrice: "$0",
+                freeFeature1: "Basic scoring system",
+                freeFeature2: "Save data for 1 player",
+                freeFeature3: "Simple match history",
+                freeCta: "Get Started",
+                premiumPlanTitle: "Premium",
+                premiumPlanRecommended: "Recommended",
+                premiumPlanDesc: "For the dedicated family and the entire support crew.",
+                premiumPrice: "$2.90",
+                premiumPerMonth: "/month",
+                premiumYearly: "or $29 per year (save over 2 months)",
+                premiumFeaturePlus: "Everything in Free, plus:",
+                premiumFeature1: "Unlimited players",
+                premiumFeature2: "Cloud Sync & Backup",
+                premiumFeature3: "Advanced stats & graphs",
+                premiumFeature4: "Customizable templates",
+                premiumCta: "Choose Premium",
+                finalCtaTitle: "Ready to Cheer in a New Way?",
+                finalCtaSubtitle: "Create an account in seconds and make the next game even more exciting.",
+                finalCtaButton: "Create Your Account",
+                terms: "Terms of Service",
+                privacy: "Privacy Policy",
+                contact: "Contact",
+                copyright: "© 2025 Ice IQ by SquareVerse Group. All rights reserved."
+            }
+        };
+        // --- Language Detection Hybrid Logic ---
+
+        // 1. Read ?lang= parameter if available
+        const params = new URLSearchParams(window.location.search);
+        let langParam = params.get("lang");
+
+        // 2. Detect browser language (fallback)
+        let browserLang = navigator.language || navigator.userLanguage;
+        let detectedLang = browserLang.startsWith("sv") ? "sv" : "en";
+
+        // 3. Determine final language
+        let currentLang = langParam ? langParam : detectedLang;
+
+        // 4. If user is on English page but language is Swedish -> redirect to Swedish version
+        if (window.location.pathname.startsWith("/en/") && currentLang === "sv") {
+        window.location.href = window.location.href.replace("/en/", "/");
+        }
+
+        // 5. If user is on Swedish page but language is English -> redirect to English version
+        if (!window.location.pathname.startsWith("/en/") && currentLang === "en") {
+        const newUrl = window.location.href
+            .replace("https://iceiq.app", "https://iceiq.app/en")
+            .replace("/app.html", "/app.html");
+        window.location.href = newUrl;
+        }
+        //let currentLang = 'sv';
+
+        const setLanguage = (lang) => {
+            if (!['sv', 'en'].includes(lang)) return;
+            currentLang = lang;
+            document.documentElement.lang = lang;
+
+            document.querySelectorAll('[data-lang-key]').forEach(el => {
+                const key = el.dataset.langKey;
+                if (translations[currentLang] && translations[currentLang][key]) {
+                    // Use innerHTML to allow for span tags in the translation
+                    el.innerHTML = translations[currentLang][key];
+                }
+            });
+            
+            // Special handling for meta tags
+            const metaTitle = document.querySelector('title[data-lang-key="metaTitle"]');
+            const metaDesc = document.querySelector('meta[name="description"]');
+            if (metaTitle) metaTitle.textContent = translations[currentLang].metaTitle;
+            if (metaDesc) metaDesc.setAttribute('content', translations[currentLang].metaDescription);
+
+
+            // Update active class on language buttons
+            document.getElementById('lang-sv').classList.toggle('active', currentLang === 'sv');
+            document.getElementById('lang-en').classList.toggle('active', currentLang === 'en');
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const userLang = navigator.language.toLowerCase().startsWith('sv') ? 'sv' : 'en';
+            setLanguage(userLang);
+
+            document.getElementById('lang-sv').addEventListener('click', () => setLanguage('sv'));
+            document.getElementById('lang-en').addEventListener('click', () => setLanguage('en'));
+        });
+    </script>
+</body>
+</html>

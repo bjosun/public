@@ -1,0 +1,44 @@
+{
+  "name": "Ice IQ",
+  "short_name": "IceIQ",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0F172A",
+  "theme_color": "#06B6D4",
+  "description": "Cloud-synced hockey app for parents, players, and fans. Track performance, reward effort, and build motivation in a new way.",
+  "icons": [
+    {
+      "src": "assets/images/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/images/icon-256.png",
+      "sizes": "256x256",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/images/icon-384.png",
+      "sizes": "384x384",
+      "type": "image/png"
+    },
+    {
+      "src": "assets/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "lang": "en",
+  "dir": "ltr",
+  "localizations": [
+    {
+      "lang": "sv",
+      "name": "Ice IQ",
+      "short_name": "IceIQ",
+      "description": "Molnsynkroniserad hockeyapp för föräldrar, spelare och supportrar. Följ prestationer, belöna insatser och skapa motivation på ett nytt sätt.",
+      "dir": "ltr"
+    }
+  ]
+}

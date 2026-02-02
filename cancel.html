@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <title>Betalning avbruten / Payment Canceled</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 50px; }
+    h1 { color: #e53935; }
+    a { display: inline-block; margin-top: 20px; padding: 10px 20px; background: #e53935; color: white; text-decoration: none; border-radius: 6px; }
+    a:hover { background: #d32f2f; }
+  </style>
+</head>
+<body>
+  <h1 id="headline">❌ Du avbröt betalningen</h1>
+  <p id="message">Ingen betalning har dragits. Du kan försöka igen när som helst.</p>
+  <a href="/" id="backBtn">Tillbaka till appen</a>
+
+  <script>
+    // Detect browser language
+    const lang = navigator.language.startsWith('sv') ? 'sv' : 'en';
+
+    const translations = {
+      sv: {
+        headline: "❌ Du avbröt betalningen",
+        message: "Ingen betalning har dragits. Du kan försöka igen när som helst.",
+        backBtn: "Tillbaka till appen"
+      },
+      en: {
+        headline: "❌ You canceled the payment",
+        message: "No payment was made. You can try again anytime.",
+        backBtn: "Back to the app"
+      }
+    };
+
+    document.getElementById('headline').textContent = translations[lang].headline;
+    document.getElementById('message').textContent = translations[lang].message;
+    document.getElementById('backBtn').textContent = translations[lang].backBtn;
+  </script>
+</body>
+</html>
+

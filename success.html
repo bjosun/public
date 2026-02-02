@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <title>Betalning lyckades / Payment Successful</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="canonical" href="https://iceiq.app/success.html">
+  <style>
+    body { font-family: sans-serif; text-align: center; padding: 50px; }
+    h1 { color: green; }
+    a { display: inline-block; margin-top: 20px; padding: 10px 20px; background: #4caf50; color: white; text-decoration: none; border-radius: 6px; }
+    a:hover { background: #43a047; }
+  </style>
+</head>
+<body>
+  <h1 id="headline">✅ Tack! Din betalning gick igenom.</h1>
+  <p id="message">Din prenumeration är nu aktiv.</p>
+  <a href="/" id="backBtn">Tillbaka till appen</a>
+
+  <script>
+    // Detect browser language
+    const lang = navigator.language.startsWith('sv') ? 'sv' : 'en';
+
+    const translations = {
+      sv: {
+        headline: "✅ Tack! Din betalning gick igenom.",
+        message: "Din prenumeration är nu aktiv.",
+        backBtn: "Tillbaka till appen"
+      },
+      en: {
+        headline: "✅ Thank you! Your payment was successful.",
+        message: "Your subscription is now active.",
+        backBtn: "Back to the app"
+      }
+    };
+
+    document.getElementById('headline').textContent = translations[lang].headline;
+    document.getElementById('message').textContent = translations[lang].message;
+    document.getElementById('backBtn').textContent = translations[lang].backBtn;
+
+    // Refresh subscription status when returning to app
+    localStorage.setItem("refreshSubscription", "true");
+  </script>
+</body>
+</html>
+
